@@ -1,0 +1,165 @@
+---
+import { existsSync } from "node:fs";
+
+const hasCv = existsSync("public/cv.pdf");
+
+// Añadir enlaces cuando sus secciones estén publicadas.
+const navItems = [
+  { num: "01", label: "SOBRE MÍ", href: "#sobre-mi" },
+  { num: "02", label: "EXPERIENCIA", href: "#experiencia" },
+  { num: "03", label: "PROYECTOS", href: "#proyectos" },
+  { num: "04", label: "CONTACTO", href: "#contacto" },
+];
+---
+
+<header
+  id="site-header"
+  class="sticky top-0 z-50 h-(--header-height) w-full bg-transparent transition-all duration-300"
+>
+  <nav
+    aria-label="Navegación principal"
+    class="flex h-full w-full items-center justify-between px-6 sm:px-10 lg:px-16"
+  >
+    <a
+      href="#inicio"
+      class="group inline-flex items-center gap-1.5 font-mono text-sm font-bold uppercase tracking-[0.16em] text-(--text-main) transition-colors hover:text-(--accent-orange) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent-orange)"
+    >
+      <span class="text-(--accent-orange)">&gt;</span>
+      <span>RUSSELL</span>
+      <span aria-hidden="true" class="crt-underscore text-(--accent-orange)">
+        _
+      </span>
+    </a>
+
+    <!-- Navegación Escritorio -->
+    <div class="hidden items-center gap-7 lg:flex lg:gap-9">
+      <ul class="flex items-center gap-6 lg:gap-8">
+        {navItems.map((item) => (
+          <li>
+            <a
+              href={item.href}
+              class="nav-link group inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-[0.14em] text-(--text-muted) transition-colors duration-200 hover:text-(--text-main) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent-orange)"
+            >
+              <span class="nav-number text-[11px] text-(--text-main)/60 transition-colors group-hover:text-(--accent-orange)">
+                {item.num}
+              </span>
+              <span>{item.label}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+
+      <!-- Botón CV -->
+      {hasCv && (
+        <div class="flex items-center gap-5">
+          <!-- Botón CV con corte diagonal Y2K -->
+          <a
+            href="/cv.pdf"
+            download
+            class="cv-chamfer inline-flex h-9 items-center justify-center border border-(--border-color) bg-(--bg-card)/75 px-4 font-mono text-xs font-bold uppercase tracking-[0.14em] text-(--text-main) backdrop-blur-xs transition-all duration-200 hover:border-(--accent-orange) hover:bg-(--accent-orange) hover:text-[#141413] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent-orange)"
+          >
+            CV
+          </a>
+        </div>
+      )}
+    </div>
+
+    <!-- Botón Menú Móvil -->
+    <button
+      id="mobile-menu-btn"
+      type="button"
+      aria-label="Abrir menú"
+      aria-expanded="false"
+      aria-controls="mobile-menu"
+      class="inline-flex h-10 w-10 items-center justify-center border border-(--border-color) bg-(--bg-card)/60 font-mono text-xs text-(--text-main) backdrop-blur-xs transition-colors hover:border-(--accent-orange) hover:text-(--accent-orange) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent-orange) lg:hidden"
+    >
+      <span id="icon-open">[=]</span>
+      <span id="icon-close" class="hidden">
+        [X]
+      </span>
+    </button>
+  </nav>
+
+  <!-- Panel Desplegable Móvil -->
+  <div
+    id="mobile-menu"
+    class="hidden absolute inset-x-0 top-full max-h-[calc(100svh-var(--header-height))] overflow-y-auto px-6 pb-4 lg:hidden"
+  >
+    <div class="flex flex-col gap-1 border border-(--border-color) bg-(--bg-card)/95 p-4 backdrop-blur-md">
+      {navItems.map((item) => (
+        <a
+          href={item.href}
+          class="nav-link mobile-link flex items-center gap-2.5 px-3 py-2.5 font-mono text-xs uppercase tracking-[0.14em] text-(--text-muted) transition-colors hover:bg-(--bg-primary)/70 hover:text-(--text-main)"
+        >
+          <span class="nav-number text-(--accent-screen)/70 transition-colors">{item.num}</span>
+          <span>{item.label}</span>
+        </a>
+      ))}
+
+      {hasCv && (
+        <div>
+          <div class="my-2 h-px bg-(--border-color)"></div>
+
+          <div class="flex items-center justify-between px-3 pt-1">
+            <a
+              href="/cv.pdf"
+              download
+              class="cv-chamfer mobile-link inline-flex h-9 items-center justify-center bg-(--accent-orange) px-4 font-mono text-xs font-bold uppercase tracking-[0.14em] text-[#141413]"
+            >
+              DESCARGAR CV
+            </a>
+          </div>
+        </div>
+      )}
+    </div>
+  </div>
+</header>
+
+<style>
+  .nav-link[aria-current="location"] {
+    color: var(--text-main);
+  }
+
+  .nav-link[aria-current="location"] .nav-number {
+    color: var(--accent-orange);
+  }
+
+  /* Corte diagonal Y2K en la esquina inferior derecha del botón CV */
+  .cv-chamfer {
+    clip-path: polygon(
+      0 0,
+      100% 0,
+      100% calc(100% - 8px),
+      calc(100% - 8px) 100%,
+      0 100%
+    );
+  }
+
+  /* Parpadeo seco estilo terminal para el guion bajo del logo */
+  @keyframes blink-underscore {
+    0%,
+    49% {
+      opacity: 1;
+    }
+    50%,
+    100% {
+      opacity: 0;
+    }
+  }
+
+  .crt-underscore {
+    animation: blink-underscore 1.1s steps(1) infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .crt-underscore {
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  import { initHeader } from "../scripts/header";
+
+  initHeader();
+</script>

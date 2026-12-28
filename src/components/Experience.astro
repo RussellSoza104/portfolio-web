@@ -1,0 +1,20 @@
+---
+import Prompt from './Prompt.astro';
+import TerminalFrame from './TerminalFrame.astro';
+---
+
+<section id="experiencia" aria-label="Experiencia laboral" class="terminal-section relative isolate flex min-h-(--section-height) flex-col justify-center overflow-hidden border-b border-(--border-color) bg-(--bg-primary) py-16 font-sans">
+  <TerminalFrame />
+  <div class="terminal-viewport relative z-1 mx-auto w-full max-w-3xl px-6 leading-relaxed text-(--text-main) sm:px-8">
+    <Prompt cmd="cat experiencia.txt" />
+    <h2 class="mt-6 text-2xl font-bold">Ingeniero de desarrollo</h2>
+    <p class="mt-2 font-mono text-(--accent-orange)">Grupo Monge · 3 años · Puesto actual</p>
+    <ul class="mt-6 grid list-disc gap-4 pl-5 marker:text-(--accent-orange)">
+      <li>Estimo el esfuerzo de cada proyecto y desarrollo funcionalidades tanto en el backend como en la interfaz web.</li>
+      <li>Trabajo con .NET en flujos de originación de crédito y motores de decisión.</li>
+      <li>He integrado servicios WCF y servicios de burós de crédito de Centroamérica.</li>
+      <li>Participo en la definición de estrategias de despliegue para los cambios que desarrollo.</li>
+    </ul>
+    <Prompt cursor />
+  </div>
+</section>

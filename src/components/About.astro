@@ -1,0 +1,48 @@
+---
+import Prompt from './Prompt.astro';
+import TerminalFrame from './TerminalFrame.astro';
+
+const technologies = [
+  { area: 'Backend', tools: 'C# · .NET · SQL Server · WCF' },
+  { area: 'Web', tools: 'React · Next.js · TypeScript · Tailwind CSS' },
+  { area: 'Móvil', tools: 'Flutter' },
+];
+---
+
+<section id="sobre-mi" aria-labelledby="sobre-mi-title" class="terminal-section relative flex min-h-(--section-height) w-full flex-col justify-center overflow-hidden border-b border-(--border-color) bg-(--bg-primary) py-16 font-sans text-[clamp(0.85rem,1.3vw,1rem)] leading-[1.7] isolate"
+>
+  <h2 id="sobre-mi-title" class="sr-only">Sobre mí</h2>
+  <TerminalFrame />
+
+  <div class="terminal-viewport relative z-1 mx-auto w-full max-w-3xl px-6 sm:px-8" data-terminal-root>
+    <Prompt cmd="cat sobre_mi.txt" />
+
+    <div class="mt-4 flex flex-col gap-5 text-(--text-main) wrap-anywhere" data-terminal-output>
+      <p class="m-0">
+        Trabajo en sistemas que ayudan a evaluar solicitudes de crédito en Centroamérica. Me interesa tanto la lógica que procesa los datos como la interfaz que usan las personas para consultarlos.
+      </p>
+      <p class="m-0">
+        Busco oportunidades internacionales como desarrollador full stack. Mi objetivo es crecer hacia el liderazgo técnico y la arquitectura de software.
+      </p>
+      <p class="m-0"><span class="font-mono text-(--accent-orange)">Inglés:</span> nivel intermedio · 5 años de estudio.</p>
+    </div>
+
+    <Prompt cmd="cat tecnologias.txt" />
+    <dl class="font-mono mt-4 grid gap-3.5" aria-label="Tecnologías" data-terminal-output>
+      {technologies.map(({ area, tools }) => (
+        <div class="grid gap-1 sm:grid-cols-[7rem_minmax(0,1fr)] sm:gap-4">
+          <dt class="text-(--accent-orange)">{area.toLowerCase()}:</dt>
+          <dd class="m-0 min-w-0 text-(--text-main) wrap-anywhere">{tools}</dd>
+        </div>
+      ))}
+    </dl>
+
+    <Prompt cursor />
+  </div>
+</section>
+
+<script>
+  import { initTerminal } from "../scripts/terminal";
+
+  initTerminal(document.querySelector<HTMLElement>("#sobre-mi [data-terminal-root]"));
+</script>

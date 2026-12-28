@@ -1,0 +1,209 @@
+---
+import { getCollection, render } from 'astro:content';
+import TerminalFrame from './TerminalFrame.astro';
+import Prompt from './Prompt.astro';
+import ProjectMonitor from './ProjectMonitor.astro';
+
+const entries = await getCollection('projects', ({ data }) => !data.draft);
+entries.sort((a, b) => a.data.order - b.data.order || a.id.localeCompare(b.id));
+const projects = await Promise.all(entries.map(async (entry) => ({
+  ...entry.data,
+  id: `project-${entry.id}`,
+  slug: entry.id,
+  Content: (await render(entry)).Content,
+})));
+---
+
+<section class="terminal-section section-flow" id="proyectos" aria-label="Proyectos personales">
+  <TerminalFrame />
+  <div class="terminal-viewport console">
+    {projects.length === 0 && <p data-terminal-output>No hay proyectos publicados por el momento.</p>}
+    <div class="project-commands" hidden={projects.length === 0}>
+    <Prompt cmd="projects select" />
+      <fieldset data-terminal-output>
+        <legend class="sr-only">Seleccionar proyecto</legend>
+        {projects.map((project, i) => (
+          <label>
+            <input type="radio" name="proyecto" value={project.id} checked={i === 0} aria-controls={project.id} />
+            <span class="choice"><span class="arrow" aria-hidden="true"></span>{project.name}/</span>
+          </label>
+        ))}
+      </fieldset>
+      <div class="project-log">
+        <Prompt cmd="projects preview --selected" />
+        <div class="log-output" data-terminal-output>
+          <p><span>[ cargar ]</span> Preparando vista previa...</p>
+          <p><span>[ listo ]</span> Proyecto seleccionado.</p>
+        </div>
+        <Prompt cmd="projects info --open-window" />
+      </div>
+    </div>
+    <div class="project-panels" data-terminal-output>
+      {projects.map(({ Content, ...project }, i) => (
+        <article id={project.id} hidden={i !== 0} aria-labelledby={project.id + '-title'}>
+          <div class="window-bar">{project.slug}.project — russell@portafolio</div>
+          <div class="window-content">
+          <div class="preview-compact">
+            <ProjectMonitor name={project.name} screenshotPath={project.screenshot} />
+          </div>
+          <div>
+            <h2 id={project.id + '-title'}>{project.name}</h2>
+            <div class="project-description">{project.summary ? project.summary.map(text => <p>{text}</p>) : <Content />}</div>
+            <dl>
+              <dt>backend:</dt><dd>{project.backend}</dd>
+              <dt>plataforma:</dt><dd>{project.platform}</dd>
+            </dl>
+            <a class="project-link" href={`/proyectos/${encodeURIComponent(project.slug)}/`} aria-label={`Ver proyecto completo: ${project.name}`}>Ver proyecto completo →</a>
+          </div>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+<script>
+
+  const section = document.querySelector<HTMLElement>('#proyectos');
+  function powerOn() {
+    const panel = section?.querySelector<HTMLElement>('article:not([hidden])');
+    if (!panel || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    panel.getAnimations().forEach(animation => animation.cancel());
+    panel.animate([
+      { opacity: 0, transform: 'translateY(20px) scale(.92)', filter: 'blur(4px)' },
+      { opacity: 1, transform: 'translateY(-3px) scale(1.01)', filter: 'blur(0px)', offset: .75 },
+      { opacity: 1, transform: 'translateY(0) scale(1)', filter: 'blur(0px)' },
+    ], { duration: 420, easing: 'ease-out' });
+  }
+
+  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const panels = section?.querySelector<HTMLElement>('.project-panels');
+  const steps = Array.from(section?.querySelectorAll<HTMLElement>('[data-terminal-prompt], fieldset, .log-output p') ?? []);
+  if (section && panels && !motion.matches) {
+    steps.forEach(step => { step.style.visibility = 'hidden'; });
+    panels.style.visibility = 'hidden';
+    async function typeStep(step: HTMLElement) {
+      const target = step.querySelector<HTMLElement>('[data-terminal-command]') ?? step;
+      // The invisible source reserves the complete text's space while typing.
+      const source = document.createElement('span');
+      source.className = 'typing-source';
+      source.append(...Array.from(target.childNodes));
+      const typed = document.createElement('span');
+      typed.className = 'typing-overlay';
+      typed.setAttribute('aria-hidden', 'true');
+      target.append(source, typed);
+      target.classList.add('typing-host');
+      step.style.visibility = 'visible';
+      const text = source.textContent ?? '';
+      await new Promise<void>(resolve => {
+        const start = performance.now();
+        function tick(now: number) {
+          typed.textContent = text.slice(0, Math.floor((now - start) / 22));
+          if (motion.matches || now - start >= text.length * 22) resolve();
+          else requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
+      });
+      target.replaceChildren(...Array.from(source.childNodes));
+      target.classList.remove('typing-host');
+    }
+    const observer = new IntersectionObserver(entries => {
+      if (!entries.some(entry => entry.isIntersecting)) return;
+      observer.disconnect();
+      void (async () => {
+        for (const step of steps) {
+          if (step.matches('fieldset') || motion.matches) step.style.visibility = 'visible';
+          else await typeStep(step);
+        }
+        panels.style.visibility = 'visible';
+        powerOn();
+      })();
+    }, { threshold: .3 });
+    if (steps[0]) observer.observe(steps[0]);
+  }
+  function showSelected() {
+    const selected = section?.querySelector<HTMLInputElement>('input:checked');
+    if (selected) section?.querySelectorAll('article').forEach(panel => {
+      panel.hidden = panel.id !== selected.value;
+    });
+  }
+  section?.addEventListener('click', (event) => {
+    if (event.target instanceof HTMLInputElement && event.target.name === 'proyecto') {
+      showSelected();
+      powerOn();
+    }
+  });
+  section?.addEventListener('change', showSelected);
+  window.addEventListener('pageshow', showSelected);
+</script>
+
+<style>
+  h2, .project-description { font-family: var(--font-sans); }
+  section { display: grid; align-content: center; min-height: var(--section-height); padding: 4rem clamp(1.75rem, 5vw, 4rem); font-family: var(--font-mono); position: relative; isolation: isolate; background: var(--bg-primary); grid-template-columns: minmax(0, 1fr); }
+  .console { position: relative; z-index: 1; display: grid; align-items: start; gap: clamp(2rem, 5vw, 5rem); width: min(100%, 80rem); margin: auto; min-width: 0; }
+  .project-commands, .project-panels { min-width: 0; }
+  :global(#proyectos .typing-host) { position: relative; }
+  :global(#proyectos .typing-source) { opacity: 0; }
+  :global(#proyectos .typing-overlay) { position: absolute; inset: 0; }
+  :global(#proyectos .typing-overlay)::after { content: '▌'; color: var(--accent-orange); }
+  .project-log { margin-top: 1.8rem; }
+  .log-output { margin-top: .8rem; color: var(--text-muted); font-size: .75rem; }
+  .log-output p { margin: .4rem 0; }
+  .log-output span { color: var(--accent-orange); }
+  .preview-compact { width: min(100%, 20rem); margin-inline: auto; }
+  .project-description { font-size: .95rem; line-height: 1.75; }
+  .project-description :global(p + p) { margin-top: 1rem; }
+  .project-description :global(h2), .project-description :global(h3) { margin: 1.2rem 0 .75rem; font-weight: bold; color: var(--accent-orange); }
+  .project-description :global(ul), .project-description :global(ol) { margin-block: 1rem; padding-left: 1.5rem; }
+  .project-description :global(ul) { list-style: disc; }
+  .project-description :global(ol) { list-style: decimal; }
+  .project-description :global(a) { color: var(--accent-orange); text-decoration: underline; }
+  .project-description :global(pre) { overflow-x: auto; padding: 1rem; margin-block: 1rem; }
+  .project-description :global(blockquote) { border-left: 2px solid var(--accent-orange); padding-left: 1rem; margin-block: 1rem; }
+  fieldset { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1rem 0; }
+  label { position: relative; cursor: pointer; }
+  input { position: absolute; opacity: 0; }
+  .choice { display: inline-flex; gap: 1ch; align-items: center; padding: 0.4rem 1rem; color: var(--text-main); }
+  .arrow { position: relative; width: 2ch; color: var(--accent-orange); }
+  input:checked + .choice .arrow::before { content: '->'; }
+  @media (prefers-reduced-motion: no-preference) {
+    input:checked + .choice .arrow {
+      animation: arrow-bounce 1.8s ease-in-out infinite;
+    }
+    input:checked + .choice .arrow::after {
+      content: '->';
+      position: absolute;
+      inset: 0;
+      animation: arrow-ping 1.8s ease-out infinite;
+    }
+  }
+  @keyframes arrow-bounce {
+    0%, 65%, 100% { transform: translateX(0); }
+    35% { transform: translateX(0.75ch); }
+  }
+  @keyframes arrow-ping {
+    0%, 30% { opacity: 0; transform: scale(1); }
+    35% { opacity: 0.5; }
+    75%, 100% { opacity: 0; transform: scale(1.5); }
+  }
+  input:focus-visible + .choice { outline: 2px solid var(--text-main); outline-offset: 3px; }
+  article {
+    margin-top: 0;
+    border: 1px solid color-mix(in srgb, var(--accent-orange) 30%, transparent);
+    background: var(--bg-card);
+    box-shadow: 8px 8px 0 var(--border-color);
+  }
+  .window-bar { display: flex; align-items: center; min-height: 2.6rem; padding: .35rem 1rem; border-bottom: 1px solid color-mix(in srgb, var(--accent-orange) 25%, transparent); background: var(--bg-primary); color: var(--text-muted); font-size: .7rem; overflow-wrap: anywhere; }
+  .window-content { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; padding: clamp(1.2rem, 2.5vw, 1.85rem); }
+  .window-content > div { min-width: 0; overflow-wrap: anywhere; }
+  h2 { margin: .65rem 0 .65rem; font-size: 1.5rem; font-weight: bold; color: var(--accent-orange); }
+  p { line-height: 1.7; }
+  dl { display: grid; grid-template-columns: auto 1fr; gap: 0.5rem 1rem; margin-top: 1.5rem; }
+  dt { color: var(--text-muted); }
+  .project-link { display: inline-block; font-size: .85rem; margin-top: 1.5rem; color: var(--accent-orange); text-decoration: underline; text-underline-offset: .25em; }
+  .project-link:focus-visible { outline: 2px solid var(--accent-orange); outline-offset: 5px; }
+  @media (min-width: 55rem) {
+    .console { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); }
+    .project-commands { padding-top: 7rem; }
+  }
+</style>

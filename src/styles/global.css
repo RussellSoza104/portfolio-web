@@ -1,0 +1,158 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: "IBM Plex Sans";
+  src: url("/fonts/ibm-plex-sans.woff2") format("woff2");
+  font-weight: 100 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("/fonts/ibm-plex-mono-400.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("/fonts/ibm-plex-mono-500.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("/fonts/ibm-plex-mono-700.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+
+/* Modo Oscuro ("CRT Night") como tema base */
+:root {
+  --bg-primary: #141413;
+  --bg-card: #1F1E1C;
+  --text-main: #EDEAE4;
+  --text-muted: #9A958D;
+  --accent-orange: #FF7A4D;
+  --accent-screen: #5CE68A;
+  --border-color: #2E2D2A;
+}
+
+/* Modo Claro ("Retro-Warm") solo cuando se active */
+[data-theme="light"] {
+  --bg-primary: #F6F4EE;
+  --bg-card: #EAE5DC;
+  --text-main: #1C1B19;
+  --text-muted: #6E6A63;
+  --accent-orange: #E06D44;
+  --accent-screen: #4A7C59;
+  --border-color: #DCD6CA;
+}
+
+@media (forced-colors: none) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--accent-orange) var(--bg-card);
+  }
+
+  @supports not (scrollbar-color: auto) {
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: var(--bg-card); }
+    ::-webkit-scrollbar-thumb { background: var(--accent-orange); border-radius: 4px; }
+  }
+}
+
+@layer base {
+  nav, button, label, .skip-link { font-family: var(--font-mono); }
+  html,
+  body {
+    background-color: var(--bg-primary);
+    color: var(--text-main);
+    min-height: 100vh;
+    margin: 0;
+  }
+}
+
+@theme {
+  --font-sans: "IBM Plex Sans", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --font-display: var(--font-sans);
+}
+
+:root {
+  --header-height: 4rem;
+  --section-height: calc(100dvh - var(--header-height));
+}
+
+@media (min-width: 40rem) {
+  :root { --header-height: 5rem; }
+}
+
+section[id] {
+  scroll-margin-top: var(--header-height);
+}
+
+.crt-scanlines {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 2px,
+    rgba(0, 0, 0, 0.32) 3px,
+    rgba(0, 0, 0, 0.32) 4px
+  );
+}
+
+.skip-link {
+  position: fixed;
+  top: 1rem;
+  left: 1rem;
+  z-index: 100;
+  padding: 0.75rem 1rem;
+  background: var(--accent-orange);
+  color: var(--bg-primary);
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+/* El marco ocupa el espacio bajo el header; el contenido largo se desplaza dentro. */
+section.terminal-section:not(.section-flow) {
+  height: var(--section-height);
+  min-height: 0;
+  overflow-anchor: none;
+}
+
+.terminal-section:not(.section-flow) > .terminal-viewport {
+  min-height: 0;
+  max-height: calc(var(--section-height) - 8rem);
+  overflow: auto;
+  padding-bottom: 0.75rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+
+  @supports (animation-timeline: view()) {
+    #inicio,
+    .terminal-section {
+      view-timeline-name: --section;
+      view-timeline-inset: var(--header-height) 0;
+    }
+
+    #inicio > .hero-content,
+    .terminal-section > .terminal-viewport {
+      animation: section-arrival linear both;
+      animation-timeline: --section;
+      animation-range: entry 0% exit 100%;
+    }
+
+    @keyframes section-arrival {
+      entry 0% { opacity: .35; translate: 0 2rem; }
+      entry 60%, exit 40% { opacity: 1; translate: 0 0; }
+      exit 100% { opacity: .35; translate: 0 -2rem; }
+    }
+  }
+}

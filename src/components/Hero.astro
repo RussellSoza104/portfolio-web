@@ -1,0 +1,212 @@
+---
+const snippets = [
+  // --- Backend & Arquitectura ---
+  'app.MapGet("/api/tracks/{id}/stream", async (Guid id, TrackService svc) => await svc.StreamAsync(id));',
+  'docker compose up -d --build',
+  'CREATE INDEX CONCURRENTLY idx_tracks_artist ON tracks (artist_id);',
+  'if (!hasher.Verify(password, hash)) return Results.Unauthorized();',
+  'const queue = new Queue("transcode", { connection });',
+  'func (s *Server) Stream(w http.ResponseWriter, r *http.Request) {',
+  'return Results.Ok(new { status = "healthy", uptime = clock.Elapsed });',
+  'await db.SaveChangesAsync(ct);',
+  'services.AddRateLimiter(o => o.AddFixedWindowLimiter("api", w => w.PermitLimit = 100));',
+  'try { await worker.RunAsync(stoppingToken); } catch (OperationCanceledException) { }',
+  'ssh deploy@vps "cd /srv/app && docker compose pull && docker compose up -d"',
+  'kubectl rollout status deployment/core-api -n production',
+  'const gateway = new ApiGateway({ auth: "JWT", cache: "Redis", tracing: "OpenTelemetry" });',
+
+  // --- Juegos Y2K (PS2, GameCube, PC, Dreamcast, GBA) ---
+  'if (player.hp <= 0) { triggerGameOver("MGS2_SNAKE_IS_DEAD"); } // "Snake? Snake?! SNAAAAKE!"',
+  'const halo = { engine: "Blam!", coOp: true, lanParty: "8v8 Blood Gulch @ 30fps" };',
+  'function castSpell(mp: number, target: "Baal" | "Diablo") { return mp >= 35 ? "Frozen Orb" : "Mana Potion"; }',
+  'const sanAndreas = { wantedLevel: 0, cheat: "HESOYAM", radio: "Radio Los Santos" };',
+  'while (!triforceCollected) { sail("Great Sea", windWaker.direction); }',
+  'const counterStrike = { map: "de_dust2", money: 16000, buy: ["AK-47", "Kevlar+Helmet", "DefuseKit"] };',
+
+  // --- Cultura & Web Y2K (Winamp, IRC, Napster, Flash, dial-up) ---
+  'winamp.playlist.add("Linkin_Park - In_The_End.mp3"); // It really whips the llama\'s ass!',
+  'ATDT5550199 // CONNECT 56000 V.90 — Initializing PPP session... [OK]',
+  'irc.send("PRIVMSG #dev-y2k :brb, mi mamá levantó el teléfono de casa");',
+  'napster.queue.push({ file: "system_of_a_down_toxicity.mp3", status: "Queued (342 in line)" });',
+  'const tamagotchi = { hunger: 1, happiness: 0, alert: "BEEP! BEEP! Needs attention" };',
+  'flashStage.onEnterFrame = () => { cursor.x = _xmouse; cursor.y = _ymouse; }; // Newgrounds era',
+];
+
+const durations = [65, 80, 95, 110, 125, 140];
+const rowOpacities = ["opacity-35", "opacity-55", "opacity-75", "opacity-95"];
+
+// Generamos 26 filas mezcladas en tiempo de compilación (cero lag en cliente)
+const codeRows = Array.from({ length: 26 }, (_, rowIndex) => {
+  const dur = durations[rowIndex % durations.length];
+  const delay = -((rowIndex * 17) % dur);
+  const rowOpacity = rowOpacities[(rowIndex * 3) % rowOpacities.length];
+
+  // Seleccionamos 6 fragmentos distintos para esta fila
+  const items = Array.from({ length: 6 }, (_, itemIndex) => {
+    const snippet = snippets[(rowIndex * 5 + itemIndex * 3) % snippets.length];
+    // Resaltamos algunos fragmentos en naranja o verde CRT para dar profundidad
+    const isOrangeHighlight = (rowIndex + itemIndex) % 3 === 0;
+
+    return {
+      text: snippet,
+      colorClass: isOrangeHighlight
+        ? "text-[var(--accent-orange)]/75"
+        : "text-[var(--text-muted)]/45",
+    };
+  });
+
+  return { dur, delay, rowOpacity, items };
+});
+---
+
+<section
+  id="inicio"
+  class="relative -mt-(--header-height) flex min-h-dvh w-full flex-col justify-center overflow-hidden border-b border-(--border-color) bg-(--bg-primary)"
+>
+  <!-- 1. CAPA DE FONDO: 26 filas de código con opacidades y resaltados variados -->
+  <div
+    aria-hidden="true"
+    class="pointer-events-none absolute inset-0 flex select-none flex-col mt-10 justify-between overflow-hidden py-4 font-mono text-xs leading-5.5 sm:text-sm mask-[linear-gradient(to_bottom,transparent_0%,#000_12%,#000_86%,transparent_100%)]"
+  >
+    {codeRows.map((row) => (
+      <div class={`h-5.5 overflow-hidden ${row.rowOpacity}`}>
+        <div
+          class="crt-marquee flex w-max"
+          style={`--dur: ${row.dur}s; animation-delay: ${row.delay}s;`}
+        >
+          {/* Primera copia */}
+          <span class="whitespace-pre pr-18">
+            {row.items.map((item) => (
+              <span class={item.colorClass}>
+                {item.text}
+                {"      "}
+              </span>
+            ))}
+          </span>
+          {/* Segunda copia idéntica para bucle infinito */}
+          <span class="whitespace-pre pr-18">
+            {row.items.map((item) => (
+              <span class={item.colorClass}>
+                {item.text}
+                {"      "}
+              </span>
+            ))}
+          </span>
+        </div>
+      </div>
+    ))}
+  </div>
+
+  <div
+    aria-hidden="true"
+    class="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,var(--bg-primary)_0%,var(--bg-primary)_36%,color-mix(in_srgb,var(--bg-primary)_88%,transparent)_54%,color-mix(in_srgb,var(--bg-primary)_18%,transparent)_100%)]"
+  ></div>
+
+  <div
+    aria-hidden="true"
+    class="crt-scanlines pointer-events-none absolute inset-0 opacity-25"
+  ></div>
+
+  <div
+    aria-hidden="true"
+    class="pointer-events-none absolute inset-4 z-10 sm:inset-6"
+  >
+    <span class="absolute left-0 top-0 h-4 w-4 border-l border-t border-(--border-color)"></span>
+    <span class="absolute right-0 top-0 h-4 w-4 border-r border-t border-(--border-color)"></span>
+    <span class="absolute bottom-0 left-0 h-4 w-4 border-b border-l border-(--border-color)"></span>
+    <span class="absolute bottom-0 right-0 h-4 w-4 border-b border-r border-(--border-color)"></span>
+  </div>
+
+  <!-- 5. CONTENIDO PRINCIPAL (limpio, sin recuadro encima) -->
+ <div class="hero-content relative z-20 my-auto mx-auto w-full max-w-360 px-6 pt-28 pb-12 sm:px-8 sm:pt-36 sm:pb-16 lg:px-10">
+    <div class="w-full max-w-2xl">
+      <!-- Prompt estilo terminal -->
+      <p class="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.18em] text-(--accent-orange) sm:text-sm">
+        <span class="opacity-70">&gt;</span>
+        <span>HOLA, SOY RUSSELL SOZA</span>
+        <span
+          aria-hidden="true"
+          class="crt-cursor inline-block h-4 w-2 bg-(--accent-orange)"
+        ></span>
+      </p>
+
+      <!-- Titular principal -->
+      <h1 class="mt-6 font-display text-[clamp(2.4rem,5vw+0.8rem,4.5rem)] font-bold leading-[1.05] tracking-[-0.03em] text-(--text-main)">
+        Ingeniero de software especializado en sistemas
+        <span class="crt-glow text-(--accent-orange)"> empresariales y financieros.</span>
+      </h1>
+
+      <!-- Línea de apoyo -->
+      <p class="mt-7 max-w-[46ch] font-sans text-base leading-[1.6] text-[var(--text-muted)] sm:text-lg">
+        Desarrollo soluciones con .NET, React y TypeScript, desde la arquitectura backend hasta la experiencia de usuario.
+      </p>
+
+      <!-- Botones estilo Y2K -->
+      <div class="mt-10 flex flex-wrap items-center gap-4">
+        <a
+          href="#sobre-mi"
+          class="btn-y2k-chamfer inline-flex h-12 items-center justify-center bg-[var(--accent-orange)] px-7 font-mono text-xs font-bold uppercase tracking-[0.14em] text-[#141413] transition-all duration-200 hover:brightness-110 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-orange)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-primary)] sm:text-[13px]"
+        >
+          CONOCE MI PERFIL
+        </a>
+
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* Corte diagonal Y2K en la esquina inferior derecha del botón principal */
+  .btn-y2k-chamfer {
+    clip-path: polygon(
+      0 0,
+      100% 0,
+      100% calc(100% - 10px),
+      calc(100% - 10px) 100%,
+      0 100%
+    );
+  }
+
+  /* Resplandor suave estilo fósforo CRT */
+  .crt-glow {
+    text-shadow: 0 0 24px
+      color-mix(in srgb, var(--accent-orange) 45%, transparent);
+  }
+
+  @keyframes blink-cursor {
+    0%,
+    49% {
+      opacity: 1;
+    }
+    50%,
+    100% {
+      opacity: 0;
+    }
+  }
+
+  .crt-cursor {
+    animation: blink-cursor 1s steps(1) infinite;
+  }
+
+  @keyframes crt-scroll {
+    from {
+      transform: translateX(-50%);
+    }
+    to {
+      transform: translateX(0);
+    }
+  }
+
+  .crt-marquee {
+    animation: crt-scroll var(--dur, 100s) linear infinite;
+    will-change: transform;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .crt-marquee,
+    .crt-cursor {
+      animation: none;
+    }
+  }
+</style>

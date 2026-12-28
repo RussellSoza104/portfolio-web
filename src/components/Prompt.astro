@@ -1,0 +1,63 @@
+---
+
+interface Props {
+    cmd?: string;
+    path?: string;
+    cursor?: boolean;
+}
+const { cmd, path = "~", cursor = false } = Astro.props;
+---
+
+<p class="mt-9 font-mono text-[clamp(0.85rem,1.3vw,1rem)] wrap-anywhere first:mt-0" data-terminal-prompt>
+    <span class="text-(--accent,var(--accent-orange,#ff7a4d))">russell@portafolio</span>
+    <span class="text-(--text-muted)">:</span>
+    <span class="text-(--text-main)/80">{path}</span>
+    <span class="text-(--text-muted)">$</span>
+    {cmd && (
+        <>
+            {" "}
+            <span class="cmd font-bold text-(--text-main)" data-terminal-command>{cmd}</span>
+        </>
+    )}
+    {cursor && (
+        <>
+            {" "}
+            <span class="cursor inline-block h-[1.05em] w-[0.55em] translate-y-[0.18em] bg-[var(--accent,var(--accent-orange,#ff7a4d))]" aria-hidden="true"></span>
+        </>
+    )}
+</p>
+
+<style>
+    .cmd[data-typing] {
+        display: inline-grid;
+    }
+    .cmd :global(.command-source),
+    .cmd :global(.command-animation) {
+        grid-area: 1 / 1;
+        min-width: 0;
+    }
+    .cmd :global(.command-source) {
+        opacity: 0;
+    }
+    .cmd[data-typing="active"] :global(.command-animation)::after {
+        content: "";
+        position: absolute;
+        width: 0.55em;
+        height: 1.05em;
+        margin: 0.25em 0 0 0.1em;
+        background: var(--accent-orange);
+    }
+    .cursor {
+        animation: blink 1.05s steps(1) infinite;
+    }
+    @keyframes blink {
+        50% {
+            opacity: 0;
+        }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .cursor {
+            animation: none;
+        }
+    }
+</style>

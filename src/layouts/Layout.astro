@@ -1,23 +1,34 @@
+---
+import "../styles/global.css";
+import Footer from "../components/Footer.astro";
+
+interface Props { title?: string; description?: string; }
+const {
+  title = "Russell Soza | Ingeniero de desarrollo full stack",
+  description = "Ingeniero de desarrollo en Grupo Monge con 3 años de experiencia en sistemas de crédito e integraciones con burós en Centroamérica. .NET, Next.js y Flutter.",
+} = Astro.props;
+---
 <!doctype html>
-<html lang="en">
+<html lang="es">
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width" />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<link rel="icon" href="/favicon.ico" />
 		<meta name="generator" content={Astro.generator} />
-		<title>Astro Basics</title>
+		<title>{title}</title>
+        <meta name="description" content={description} />
+        <meta property="og:type" content="website" />
+        <meta property="og:locale" content="es_ES" />
+        <meta property="og:title" content={title} />
+        <meta property="og:description" content={description} />
+        <meta name="twitter:card" content="summary" />
+        <meta name="twitter:title" content={title} />
+        <meta name="twitter:description" content={description} />
 	</head>
 	<body>
+        <a class="skip-link" href="#contenido">Saltar al contenido</a>
 		<slot />
+        <Footer />
 	</body>
 </html>
-
-<style>
-	html,
-	body {
-		margin: 0;
-		width: 100%;
-		height: 100%;
-	}
-</style>

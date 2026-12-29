@@ -1,34 +1,23 @@
 ---
 name: NeoGrama
-backend: .NET / Postgresql
-platform: Web / Movile
+subtitle: Seguimiento del trabajo de parto
+backend: .NET / PostgreSQL
+platform: Web
 screenshot: /images/neograma.webp
 order: 1
 draft: false
 summary:
-  - Aplicación web orientada a digitalizar el registro y seguimiento del trabajo de parto, tomando como referencia el formato de partograma del Ministerio de Salud de Nicaragua.
-  - Su objetivo es facilitar al personal sanitario el registro y la visualización de la evolución del trabajo de parto.
+  - Analicé cómo se llena en papel el partograma, el registro que usa el personal sanitario para seguir la evolución del trabajo de parto. A partir de ese proceso desarrollé una aplicación web.
 ---
 
-## $ cat descripcion.txt
+**NeoGrama nació como mi tesis universitaria en el Hospital Escuela Regional Santiago de Jinotepe.** Estudié el formato en papel del Ministerio de Salud de Nicaragua para entender qué mediciones se anotan, cómo se ubican en la gráfica según la hora y qué símbolos se utilizan. Ese análisis guio el diseño del registro digital y de la versión en PDF. Más adelante reescribí la aplicación para incorporar lo que había aprendido en Grupo Monge.
 
-Partograma digital para registrar y visualizar la evolución del trabajo de parto según el formato del Ministerio de Salud de Nicaragua.
+## Cómo funciona
 
-NeoGrama nació como mi tesis universitaria en el Hospital Escuela Regional Santiago de Jinotepe. Reescribí el sistema desde cero para mejorar su arquitectura y aplicar lo aprendido en Grupo Monge.
+- **Seguimiento en una gráfica.** Reuní en una misma vista las mediciones tomadas a distintas horas y las curvas de referencia del partograma. Así, el personal sanitario puede consultar cómo evolucionan las mediciones a lo largo del tiempo.
+- **Registro en PDF.** Desarrollé la generación de un documento que conserva la gráfica y los símbolos del partograma para poder consultarlo fuera de la aplicación.
+- **Colaboración entre usuarios.** Una persona puede dar acceso a un registro para que otra colabore y seguir siendo responsable de él. Transferir esa responsabilidad requiere una acción aparte.
 
-## $ cat desafios.txt
+## Cómo lo desarrollé
 
-- **Visualización de datos.** Integré mediciones tomadas a distintas horas y curvas de alerta en una gráfica interactiva con Recharts.
-- **Generación de PDF.** Reproduje la gráfica y los símbolos del partograma desde el servidor con SkiaSharp.
-- **Control de acceso.** Separé los permisos de colaboración de la transferencia de custodia para compartir registros sin cambiar al responsable.
-
-## $ cat tecnologias.txt
-
-<dl>
-  <dt>Frontend</dt><dd>React 19 · TypeScript · Tailwind CSS</dd>
-  <dt>Backend</dt><dd>C# · .NET 10 · EF Core</dd>
-  <dt>Base de datos</dt><dd>PostgreSQL</dd>
-  <dt>Infraestructura</dt><dd>Docker · Firebase</dd>
-</dl>
-
-`[ next ]` Mi objetivo es publicar NeoGrama como software de código abierto.
+Construí la interfaz con React y TypeScript, desarrollé los servicios en C# y .NET y utilicé PostgreSQL para almacenar los registros. Para la gráfica interactiva usé Recharts y para reproducirla en el PDF, SkiaSharp.

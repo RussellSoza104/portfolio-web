@@ -1,4 +1,5 @@
 ---
+const t = (es: string, en: string) => Astro.currentLocale === "en" ? en : es;
 const snippets = [
   // --- Backend & Arquitectura ---
   'app.MapGet("/api/tracks/{id}/stream", async (Guid id, TrackService svc) => await svc.StreamAsync(id));',
@@ -104,7 +105,7 @@ const codeRows = Array.from({ length: 26 }, (_, rowIndex) => {
 
   <div
     aria-hidden="true"
-    class="crt-scanlines pointer-events-none absolute inset-0 opacity-25"
+    class="bg-crt-scanlines pointer-events-none absolute inset-0 opacity-25"
   ></div>
 
   <div
@@ -123,7 +124,7 @@ const codeRows = Array.from({ length: 26 }, (_, rowIndex) => {
       <!-- Prompt estilo terminal -->
       <p class="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.18em] text-(--accent-orange) sm:text-sm">
         <span class="opacity-70">&gt;</span>
-        <span>HOLA, SOY RUSSELL SOZA</span>
+        <span>{t("HOLA, SOY RUSSELL SOZA", "HI, I’M RUSSELL SOZA")}</span>
         <span
           aria-hidden="true"
           class="crt-cursor inline-block h-4 w-2 bg-(--accent-orange)"
@@ -132,13 +133,13 @@ const codeRows = Array.from({ length: 26 }, (_, rowIndex) => {
 
       <!-- Titular principal -->
       <h1 class="mt-6 font-display text-[clamp(2.4rem,5vw+0.8rem,4.5rem)] font-bold leading-[1.05] tracking-[-0.03em] text-(--text-main)">
-        Ingeniero de software especializado en sistemas
-        <span class="crt-glow text-(--accent-orange)"> empresariales y financieros.</span>
+        {t("Ingeniero de software", "Software engineer specializing in")}
+        <span class="text-shadow-[0_0_24px_color-mix(in_srgb,var(--accent-orange)_45%,transparent)] text-(--accent-orange)"> {t("full stack", "enterprise and financial systems.")}</span>
       </h1>
 
       <!-- Línea de apoyo -->
       <p class="mt-7 max-w-[46ch] font-sans text-base leading-[1.6] text-[var(--text-muted)] sm:text-lg">
-        Desarrollo soluciones con .NET, React y TypeScript, desde la arquitectura backend hasta la experiencia de usuario.
+        {t("Desarrollo aplicaciones con .NET, React y TypeScript. Conecto servicios y construyo las pantallas donde las personas consultan y utilizan esa información.", "I build solutions with .NET, React and TypeScript, from backend architecture to the user experience.")}
       </p>
 
       <!-- Botones estilo Y2K -->
@@ -147,7 +148,7 @@ const codeRows = Array.from({ length: 26 }, (_, rowIndex) => {
           href="#sobre-mi"
           class="btn-y2k-chamfer inline-flex h-12 items-center justify-center bg-[var(--accent-orange)] px-7 font-mono text-xs font-bold uppercase tracking-[0.14em] text-[#141413] transition-all duration-200 hover:brightness-110 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-orange)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-primary)] sm:text-[13px]"
         >
-          CONOCE MI PERFIL
+          {t("Conoce mi perfil", "ABOUT ME")}
         </a>
 
 
@@ -166,12 +167,6 @@ const codeRows = Array.from({ length: 26 }, (_, rowIndex) => {
       calc(100% - 10px) 100%,
       0 100%
     );
-  }
-
-  /* Resplandor suave estilo fósforo CRT */
-  .crt-glow {
-    text-shadow: 0 0 24px
-      color-mix(in srgb, var(--accent-orange) 45%, transparent);
   }
 
   @keyframes blink-cursor {

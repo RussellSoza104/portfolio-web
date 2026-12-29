@@ -1,0 +1,23 @@
+---
+import Header from "../../components/Header.astro";
+import Hero from "../../components/Hero.astro";
+import Layout from "../../layouts/Layout.astro";
+import Experience from "../../components/Experience.astro";
+import About from "../../components/About.astro";
+import Projects from "../../components/Projects.astro";
+import Contact from "../../components/Contact.astro";
+export function getStaticPaths() {
+  return ['es', 'en'].map(lang => ({ params: { lang } }));
+}
+---
+
+<Layout>
+	<Header />
+	<main class="[&>section[id]]:scroll-mt-(--header-height)" id="contenido" tabindex="-1">
+		<Hero />
+		<About />
+		<Experience />
+		<Projects />
+		<Contact />
+	</main>
+</Layout>

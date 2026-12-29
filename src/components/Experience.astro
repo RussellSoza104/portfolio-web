@@ -1,19 +1,20 @@
 ---
+const t = (es: string, en: string) => Astro.currentLocale === "en" ? en : es;
 import Prompt from './Prompt.astro';
 import TerminalFrame from './TerminalFrame.astro';
 ---
 
-<section id="experiencia" aria-label="Experiencia laboral" class="terminal-section relative isolate flex min-h-(--section-height) flex-col justify-center overflow-hidden border-b border-(--border-color) bg-(--bg-primary) py-16 font-sans">
+<section id="experiencia" aria-label={t("Experiencia laboral", "Work experience")} class="terminal-section relative isolate flex h-(--section-height) min-h-0 [overflow-anchor:none] flex-col justify-center overflow-hidden border-b border-(--border-color) bg-(--bg-primary) py-16 font-sans">
   <TerminalFrame />
-  <div class="terminal-viewport relative z-1 mx-auto w-full max-w-3xl px-6 leading-relaxed text-(--text-main) sm:px-8">
-    <Prompt cmd="cat experiencia.txt" />
-    <h2 class="mt-6 text-2xl font-bold">Ingeniero de desarrollo</h2>
-    <p class="mt-2 font-mono text-(--accent-orange)">Grupo Monge · 3 años · Puesto actual</p>
+  <div class="terminal-viewport min-h-0 max-h-[calc(var(--section-height)-8rem)] overflow-auto pb-3 relative z-1 mx-auto w-full max-w-3xl px-6 leading-relaxed text-(--text-main) sm:px-8">
+    <Prompt cmd={t("cat experiencia.txt", "cat experience.txt")} />
+    <h2 class="mt-6 text-2xl font-bold">{t("Ingeniero de desarrollo", "Software engineer")}</h2>
+    <p class="mt-2 font-mono text-(--accent-orange)">{t("Grupo Monge · 3 años · Puesto actual", "Grupo Monge · 3 years · Current role")}</p>
     <ul class="mt-6 grid list-disc gap-4 pl-5 marker:text-(--accent-orange)">
-      <li>Estimo el esfuerzo de cada proyecto y desarrollo funcionalidades tanto en el backend como en la interfaz web.</li>
-      <li>Trabajo con .NET en flujos de originación de crédito y motores de decisión.</li>
-      <li>He integrado servicios WCF y servicios de burós de crédito de Centroamérica.</li>
-      <li>Participo en la definición de estrategias de despliegue para los cambios que desarrollo.</li>
+      <li>{t("Analizo los reportes de crédito de Centroamérica y adapto servicios en .NET para obtener los datos que necesita Riesgo, como el saldo en mora de un cliente.", "I estimate the effort each project requires and build features for both the backend and the web interface.")}</li>
+      <li>{t("Envío esos datos al sistema que evalúa cada solicitud con las reglas que define el área de Riesgo.", "I use .NET to build credit origination workflows and decision engines.")}</li>
+      <li>{t("Integro el resultado en la pantalla donde el analista de crédito revisa la solicitud.", "I’ve integrated WCF services and credit bureau services across Central America.")}</li>
+      <li>{t("Estimo el esfuerzo de los cambios y participo en la planificación de su puesta en producción.", "I help plan deployments for the changes I develop.")}</li>
     </ul>
     <Prompt cursor />
   </div>

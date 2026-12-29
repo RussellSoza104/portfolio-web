@@ -1,14 +1,16 @@
 ---
+import LanguagePicker from "./LanguagePicker.astro";
+const t = (es: string, en: string) => Astro.currentLocale === "en" ? en : es;
 import { existsSync } from "node:fs";
 
 const hasCv = existsSync("public/cv.pdf");
 
 // Añadir enlaces cuando sus secciones estén publicadas.
 const navItems = [
-  { num: "01", label: "SOBRE MÍ", href: "#sobre-mi" },
-  { num: "02", label: "EXPERIENCIA", href: "#experiencia" },
-  { num: "03", label: "PROYECTOS", href: "#proyectos" },
-  { num: "04", label: "CONTACTO", href: "#contacto" },
+  { num: "01", label: t("SOBRE MÍ", "ABOUT"), href: "#sobre-mi" },
+  { num: "02", label: t("EXPERIENCIA", "EXPERIENCE"), href: "#experiencia" },
+  { num: "03", label: t("PROYECTOS", "PROJECTS"), href: "#proyectos" },
+  { num: "04", label: t("CONTACTO", "CONTACT"), href: "#contacto" },
 ];
 ---
 
@@ -17,11 +19,12 @@ const navItems = [
   class="sticky top-0 z-50 h-(--header-height) w-full bg-transparent transition-all duration-300"
 >
   <nav
-    aria-label="Navegación principal"
-    class="flex h-full w-full items-center justify-between px-6 sm:px-10 lg:px-16"
+    aria-label={t("Navegación principal", "Main navigation")}
+    class="flex h-full w-full font-mono items-center justify-between px-6 sm:px-10 lg:px-16"
   >
     <a
       href="#inicio"
+      aria-label={t("Inicio · Russell Soza", "Russell")}
       class="group inline-flex items-center gap-1.5 font-mono text-sm font-bold uppercase tracking-[0.16em] text-(--text-main) transition-colors hover:text-(--accent-orange) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent-orange)"
     >
       <span class="text-(--accent-orange)">&gt;</span>
@@ -38,9 +41,9 @@ const navItems = [
           <li>
             <a
               href={item.href}
-              class="nav-link group inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-[0.14em] text-(--text-muted) transition-colors duration-200 hover:text-(--text-main) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent-orange)"
+              class="nav-link group aria-[current=location]:text-(--text-main) inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-[0.14em] text-(--text-muted) transition-colors duration-200 hover:text-(--text-main) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent-orange)"
             >
-              <span class="nav-number text-[11px] text-(--text-main)/60 transition-colors group-hover:text-(--accent-orange)">
+              <span class="group-aria-[current=location]:text-(--accent-orange) text-[11px] text-(--text-main)/60 transition-colors group-hover:text-(--accent-orange)">
                 {item.num}
               </span>
               <span>{item.label}</span>
@@ -64,11 +67,12 @@ const navItems = [
       )}
     </div>
 
+    <LanguagePicker />
     <!-- Botón Menú Móvil -->
     <button
       id="mobile-menu-btn"
       type="button"
-      aria-label="Abrir menú"
+      aria-label={t("Abrir menú", "Open menu")}
       aria-expanded="false"
       aria-controls="mobile-menu"
       class="inline-flex h-10 w-10 items-center justify-center border border-(--border-color) bg-(--bg-card)/60 font-mono text-xs text-(--text-main) backdrop-blur-xs transition-colors hover:border-(--accent-orange) hover:text-(--accent-orange) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent-orange) lg:hidden"
@@ -89,9 +93,9 @@ const navItems = [
       {navItems.map((item) => (
         <a
           href={item.href}
-          class="nav-link mobile-link flex items-center gap-2.5 px-3 py-2.5 font-mono text-xs uppercase tracking-[0.14em] text-(--text-muted) transition-colors hover:bg-(--bg-primary)/70 hover:text-(--text-main)"
+          class="nav-link group aria-[current=location]:text-(--text-main) mobile-link flex items-center gap-2.5 px-3 py-2.5 font-mono text-xs uppercase tracking-[0.14em] text-(--text-muted) transition-colors hover:bg-(--bg-primary)/70 hover:text-(--text-main)"
         >
-          <span class="nav-number text-(--accent-screen)/70 transition-colors">{item.num}</span>
+          <span class="group-aria-[current=location]:text-(--accent-orange) text-(--accent-screen)/70 transition-colors">{item.num}</span>
           <span>{item.label}</span>
         </a>
       ))}
@@ -106,7 +110,7 @@ const navItems = [
               download
               class="cv-chamfer mobile-link inline-flex h-9 items-center justify-center bg-(--accent-orange) px-4 font-mono text-xs font-bold uppercase tracking-[0.14em] text-[#141413]"
             >
-              DESCARGAR CV
+              {t("DESCARGAR CV", "DOWNLOAD CV")}
             </a>
           </div>
         </div>
@@ -116,14 +120,6 @@ const navItems = [
 </header>
 
 <style>
-  .nav-link[aria-current="location"] {
-    color: var(--text-main);
-  }
-
-  .nav-link[aria-current="location"] .nav-number {
-    color: var(--accent-orange);
-  }
-
   /* Corte diagonal Y2K en la esquina inferior derecha del botón CV */
   .cv-chamfer {
     clip-path: polygon(

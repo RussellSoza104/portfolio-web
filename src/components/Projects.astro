@@ -1,59 +1,54 @@
 ---
+const t = (es: string, en: string) => Astro.currentLocale === "en" ? en : es;
 import { getCollection, render } from 'astro:content';
 import TerminalFrame from './TerminalFrame.astro';
 import Prompt from './Prompt.astro';
 import ProjectMonitor from './ProjectMonitor.astro';
 
-const entries = await getCollection('projects', ({ data }) => !data.draft);
+const entries = await getCollection('projects', ({ data }) => !data.draft && data.lang === Astro.currentLocale);
 entries.sort((a, b) => a.data.order - b.data.order || a.id.localeCompare(b.id));
 const projects = await Promise.all(entries.map(async (entry) => ({
   ...entry.data,
-  id: `project-${entry.id}`,
-  slug: entry.id,
+  id: `project-${entry.id.split('/').pop()}`,
+  slug: entry.id.split('/').pop()!,
   Content: (await render(entry)).Content,
 })));
 ---
 
-<section class="terminal-section section-flow" id="proyectos" aria-label="Proyectos personales">
+<section class="terminal-section relative isolate grid min-h-(--section-height) grid-cols-1 content-center bg-(--bg-primary) px-[clamp(1.75rem,5vw,4rem)] py-16 font-mono" id="proyectos" aria-label={t("Proyectos personales", "Personal projects")}>
   <TerminalFrame />
-  <div class="terminal-viewport console">
-    {projects.length === 0 && <p data-terminal-output>No hay proyectos publicados por el momento.</p>}
-    <div class="project-commands" hidden={projects.length === 0}>
-    <Prompt cmd="projects select" />
-      <fieldset data-terminal-output>
-        <legend class="sr-only">Seleccionar proyecto</legend>
-        {projects.map((project, i) => (
-          <label>
-            <input type="radio" name="proyecto" value={project.id} checked={i === 0} aria-controls={project.id} />
-            <span class="choice"><span class="arrow" aria-hidden="true"></span>{project.name}/</span>
-          </label>
-        ))}
-      </fieldset>
-      <div class="project-log">
-        <Prompt cmd="projects preview --selected" />
-        <div class="log-output" data-terminal-output>
-          <p><span>[ cargar ]</span> Preparando vista previa...</p>
-          <p><span>[ listo ]</span> Proyecto seleccionado.</p>
+  <div class="terminal-viewport relative z-1 m-auto grid w-full max-w-7xl min-w-0 items-start gap-[clamp(2rem,5vw,5rem)] min-[55rem]:grid-cols-[minmax(0,.8fr)_minmax(0,1.2fr)]">
+    {projects.length === 0 && <p class="leading-[1.7]" data-terminal-output>{t("No hay proyectos publicados por el momento.", "There are no published projects yet.")}</p>}
+    <div class="min-w-0 min-[55rem]:pt-28" hidden={projects.length === 0}>
+      <div class="mt-[1.8rem]">
+        <Prompt cmd="projects preview" />
+        <div class="log-output mt-[.8rem] text-xs text-(--text-muted) [&_p]:my-[.4rem] [&_p]:leading-[1.7] [&_span]:text-(--accent-orange)" data-terminal-output>
+          <p class="leading-[1.7]"><span>{t("[ cargar ]", "[ load ]")}</span> {t("Preparando vista previa...", "Preparing preview...")}</p>
+          <p class="leading-[1.7]"><span>{t("[ listo ]", "[ ready ]")}</span> {t("Vista previa lista.", "Preview ready.")}</p>
         </div>
         <Prompt cmd="projects info --open-window" />
       </div>
     </div>
-    <div class="project-panels" data-terminal-output>
-      {projects.map(({ Content, ...project }, i) => (
-        <article id={project.id} hidden={i !== 0} aria-labelledby={project.id + '-title'}>
-          <div class="window-bar">{project.slug}.project — russell@portafolio</div>
-          <div class="window-content">
-          <div class="preview-compact">
+    <div class="project-panels grid min-w-0 gap-8" data-terminal-output>
+      {projects.map(({ Content, ...project }) => (
+        <article class="border border-(--accent-orange)/30 bg-(--bg-card) shadow-[8px_8px_0_var(--border-color)]" id={project.id} aria-labelledby={project.id + '-title'}>
+          <div class="flex min-h-[2.6rem] items-center border-b border-(--accent-orange)/25 bg-(--bg-primary) px-4 py-[.35rem] text-[.7rem] wrap-anywhere text-(--text-muted)">{project.slug}.project — russell@portafolio</div>
+          <div class="grid grid-cols-1 gap-5 p-[clamp(1.2rem,2.5vw,1.85rem)] [&>div]:min-w-0 [&>div]:wrap-anywhere">
+          <div class="mx-auto w-full max-w-80">
             <ProjectMonitor name={project.name} screenshotPath={project.screenshot} />
           </div>
           <div>
-            <h2 id={project.id + '-title'}>{project.name}</h2>
-            <div class="project-description">{project.summary ? project.summary.map(text => <p>{text}</p>) : <Content />}</div>
-            <dl>
-              <dt>backend:</dt><dd>{project.backend}</dd>
-              <dt>plataforma:</dt><dd>{project.platform}</dd>
+            <h2 class="my-[.65rem] font-sans text-2xl leading-normal font-bold text-(--accent-orange)" id={project.id + '-title'}>{project.name}{project.subtitle && ` · ${project.subtitle}`}</h2>
+            <div class="font-sans text-[.95rem] leading-[1.75]
+              [&_p+p]:mt-4 [&_:is(h2,h3)]:mt-[1.2rem] [&_:is(h2,h3)]:mb-3 [&_:is(h2,h3)]:font-bold [&_:is(h2,h3)]:text-(--accent-orange)
+              [&_:is(ul,ol)]:my-4 [&_:is(ul,ol)]:pl-6 [&_ul]:list-disc [&_ol]:list-decimal
+              [&_a]:text-(--accent-orange) [&_a]:underline [&_pre]:my-4 [&_pre]:overflow-x-auto [&_pre]:p-4
+              [&_blockquote]:my-4 [&_blockquote]:border-l-2 [&_blockquote]:border-(--accent-orange) [&_blockquote]:pl-4">{project.summary ? project.summary.map(text => <p class="leading-[1.7]">{text}</p>) : <Content />}</div>
+            <dl class="mt-6 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2">
+              <dt class="text-(--text-muted)">backend:</dt><dd>{project.backend}</dd>
+              <dt class="text-(--text-muted)">{t("plataforma:", "platform:")}</dt><dd>{project.platform}</dd>
             </dl>
-            <a class="project-link" href={`/proyectos/${encodeURIComponent(project.slug)}/`} aria-label={`Ver proyecto completo: ${project.name}`}>Ver proyecto completo →</a>
+            <a class="mt-6 inline-block text-[.85rem] text-(--accent-orange) underline underline-offset-[.25em] focus-visible:outline-2 focus-visible:outline-(--accent-orange) focus-visible:outline-offset-[5px]" href={`/${Astro.currentLocale}/proyectos/${encodeURIComponent(project.slug)}/`} aria-label={t("Ver cómo funciona ", "View full project: ") + project.name}>{t("Ver cómo funciona →", "View full project →")}</a>
           </div>
           </div>
         </article>
@@ -66,7 +61,7 @@ const projects = await Promise.all(entries.map(async (entry) => ({
 
   const section = document.querySelector<HTMLElement>('#proyectos');
   function powerOn() {
-    const panel = section?.querySelector<HTMLElement>('article:not([hidden])');
+    const panel = section?.querySelector<HTMLElement>('article');
     if (!panel || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     panel.getAnimations().forEach(animation => animation.cancel());
     panel.animate([
@@ -78,7 +73,7 @@ const projects = await Promise.all(entries.map(async (entry) => ({
 
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const panels = section?.querySelector<HTMLElement>('.project-panels');
-  const steps = Array.from(section?.querySelectorAll<HTMLElement>('[data-terminal-prompt], fieldset, .log-output p') ?? []);
+  const steps = Array.from(section?.querySelectorAll<HTMLElement>('[data-terminal-prompt], .log-output p') ?? []);
   if (section && panels && !motion.matches) {
     steps.forEach(step => { step.style.visibility = 'hidden'; });
     panels.style.visibility = 'hidden';
@@ -112,7 +107,7 @@ const projects = await Promise.all(entries.map(async (entry) => ({
       observer.disconnect();
       void (async () => {
         for (const step of steps) {
-          if (step.matches('fieldset') || motion.matches) step.style.visibility = 'visible';
+          if (motion.matches) step.style.visibility = 'visible';
           else await typeStep(step);
         }
         panels.style.visibility = 'visible';
@@ -121,89 +116,11 @@ const projects = await Promise.all(entries.map(async (entry) => ({
     }, { threshold: .3 });
     if (steps[0]) observer.observe(steps[0]);
   }
-  function showSelected() {
-    const selected = section?.querySelector<HTMLInputElement>('input:checked');
-    if (selected) section?.querySelectorAll('article').forEach(panel => {
-      panel.hidden = panel.id !== selected.value;
-    });
-  }
-  section?.addEventListener('click', (event) => {
-    if (event.target instanceof HTMLInputElement && event.target.name === 'proyecto') {
-      showSelected();
-      powerOn();
-    }
-  });
-  section?.addEventListener('change', showSelected);
-  window.addEventListener('pageshow', showSelected);
 </script>
 
 <style>
-  h2, .project-description { font-family: var(--font-sans); }
-  section { display: grid; align-content: center; min-height: var(--section-height); padding: 4rem clamp(1.75rem, 5vw, 4rem); font-family: var(--font-mono); position: relative; isolation: isolate; background: var(--bg-primary); grid-template-columns: minmax(0, 1fr); }
-  .console { position: relative; z-index: 1; display: grid; align-items: start; gap: clamp(2rem, 5vw, 5rem); width: min(100%, 80rem); margin: auto; min-width: 0; }
-  .project-commands, .project-panels { min-width: 0; }
   :global(#proyectos .typing-host) { position: relative; }
   :global(#proyectos .typing-source) { opacity: 0; }
   :global(#proyectos .typing-overlay) { position: absolute; inset: 0; }
   :global(#proyectos .typing-overlay)::after { content: '▌'; color: var(--accent-orange); }
-  .project-log { margin-top: 1.8rem; }
-  .log-output { margin-top: .8rem; color: var(--text-muted); font-size: .75rem; }
-  .log-output p { margin: .4rem 0; }
-  .log-output span { color: var(--accent-orange); }
-  .preview-compact { width: min(100%, 20rem); margin-inline: auto; }
-  .project-description { font-size: .95rem; line-height: 1.75; }
-  .project-description :global(p + p) { margin-top: 1rem; }
-  .project-description :global(h2), .project-description :global(h3) { margin: 1.2rem 0 .75rem; font-weight: bold; color: var(--accent-orange); }
-  .project-description :global(ul), .project-description :global(ol) { margin-block: 1rem; padding-left: 1.5rem; }
-  .project-description :global(ul) { list-style: disc; }
-  .project-description :global(ol) { list-style: decimal; }
-  .project-description :global(a) { color: var(--accent-orange); text-decoration: underline; }
-  .project-description :global(pre) { overflow-x: auto; padding: 1rem; margin-block: 1rem; }
-  .project-description :global(blockquote) { border-left: 2px solid var(--accent-orange); padding-left: 1rem; margin-block: 1rem; }
-  fieldset { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1rem 0; }
-  label { position: relative; cursor: pointer; }
-  input { position: absolute; opacity: 0; }
-  .choice { display: inline-flex; gap: 1ch; align-items: center; padding: 0.4rem 1rem; color: var(--text-main); }
-  .arrow { position: relative; width: 2ch; color: var(--accent-orange); }
-  input:checked + .choice .arrow::before { content: '->'; }
-  @media (prefers-reduced-motion: no-preference) {
-    input:checked + .choice .arrow {
-      animation: arrow-bounce 1.8s ease-in-out infinite;
-    }
-    input:checked + .choice .arrow::after {
-      content: '->';
-      position: absolute;
-      inset: 0;
-      animation: arrow-ping 1.8s ease-out infinite;
-    }
-  }
-  @keyframes arrow-bounce {
-    0%, 65%, 100% { transform: translateX(0); }
-    35% { transform: translateX(0.75ch); }
-  }
-  @keyframes arrow-ping {
-    0%, 30% { opacity: 0; transform: scale(1); }
-    35% { opacity: 0.5; }
-    75%, 100% { opacity: 0; transform: scale(1.5); }
-  }
-  input:focus-visible + .choice { outline: 2px solid var(--text-main); outline-offset: 3px; }
-  article {
-    margin-top: 0;
-    border: 1px solid color-mix(in srgb, var(--accent-orange) 30%, transparent);
-    background: var(--bg-card);
-    box-shadow: 8px 8px 0 var(--border-color);
-  }
-  .window-bar { display: flex; align-items: center; min-height: 2.6rem; padding: .35rem 1rem; border-bottom: 1px solid color-mix(in srgb, var(--accent-orange) 25%, transparent); background: var(--bg-primary); color: var(--text-muted); font-size: .7rem; overflow-wrap: anywhere; }
-  .window-content { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; padding: clamp(1.2rem, 2.5vw, 1.85rem); }
-  .window-content > div { min-width: 0; overflow-wrap: anywhere; }
-  h2 { margin: .65rem 0 .65rem; font-size: 1.5rem; font-weight: bold; color: var(--accent-orange); }
-  p { line-height: 1.7; }
-  dl { display: grid; grid-template-columns: auto 1fr; gap: 0.5rem 1rem; margin-top: 1.5rem; }
-  dt { color: var(--text-muted); }
-  .project-link { display: inline-block; font-size: .85rem; margin-top: 1.5rem; color: var(--accent-orange); text-decoration: underline; text-underline-offset: .25em; }
-  .project-link:focus-visible { outline: 2px solid var(--accent-orange); outline-offset: 5px; }
-  @media (min-width: 55rem) {
-    .console { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); }
-    .project-commands { padding-top: 7rem; }
-  }
 </style>

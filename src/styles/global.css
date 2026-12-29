@@ -63,21 +63,11 @@
   }
 }
 
-@layer base {
-  nav, button, label, .skip-link { font-family: var(--font-mono); }
-  html,
-  body {
-    background-color: var(--bg-primary);
-    color: var(--text-main);
-    min-height: 100vh;
-    margin: 0;
-  }
-}
-
 @theme {
   --font-sans: "IBM Plex Sans", system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
   --font-display: var(--font-sans);
+  --background-image-crt-scanlines: repeating-linear-gradient(to bottom, transparent 0 2px, rgb(0 0 0 / 32%) 3px 4px);
 }
 
 :root {
@@ -89,52 +79,7 @@
   :root { --header-height: 5rem; }
 }
 
-section[id] {
-  scroll-margin-top: var(--header-height);
-}
-
-.crt-scanlines {
-  background-image: repeating-linear-gradient(
-    to bottom,
-    transparent 0px,
-    transparent 2px,
-    rgba(0, 0, 0, 0.32) 3px,
-    rgba(0, 0, 0, 0.32) 4px
-  );
-}
-
-.skip-link {
-  position: fixed;
-  top: 1rem;
-  left: 1rem;
-  z-index: 100;
-  padding: 0.75rem 1rem;
-  background: var(--accent-orange);
-  color: var(--bg-primary);
-  transform: translateY(-200%);
-}
-
-.skip-link:focus {
-  transform: translateY(0);
-}
-
-/* El marco ocupa el espacio bajo el header; el contenido largo se desplaza dentro. */
-section.terminal-section:not(.section-flow) {
-  height: var(--section-height);
-  min-height: 0;
-  overflow-anchor: none;
-}
-
-.terminal-section:not(.section-flow) > .terminal-viewport {
-  min-height: 0;
-  max-height: calc(var(--section-height) - 8rem);
-  overflow: auto;
-  padding-bottom: 0.75rem;
-}
-
 @media (prefers-reduced-motion: no-preference) {
-  html { scroll-behavior: smooth; }
-
   @supports (animation-timeline: view()) {
     #inicio,
     .terminal-section {

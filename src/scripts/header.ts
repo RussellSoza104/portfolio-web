@@ -1,5 +1,6 @@
 /** Inicializa el menú móvil y el seguimiento de navegación del encabezado. */
 export function initHeader(): void {
+  const en = document.documentElement.lang === "en";
   const header = document.getElementById("site-header");
   const menuBtn = document.getElementById("mobile-menu-btn");
   const mobileMenu = document.getElementById("mobile-menu");
@@ -16,7 +17,7 @@ export function initHeader(): void {
     iconOpen?.classList.toggle("hidden", !shouldClose);
     iconClose?.classList.toggle("hidden", shouldClose);
     menuBtn?.setAttribute("aria-expanded", String(!shouldClose));
-    menuBtn?.setAttribute("aria-label", shouldClose ? "Abrir menú" : "Cerrar menú");
+    menuBtn?.setAttribute("aria-label", shouldClose ? (en ? "Open menu" : "Abrir menú") : (en ? "Close menu" : "Cerrar menú"));
   }
 
   menuBtn?.addEventListener("click", () => toggleMenu());

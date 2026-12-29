@@ -1,0 +1,69 @@
+---
+const t = (es: string, en: string) => Astro.currentLocale === "en" ? en : es;
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import TerminalFrame from '../../../components/TerminalFrame.astro';
+import Layout from '../../../layouts/Layout.astro';
+import ProjectMonitor from '../../../components/ProjectMonitor.astro';
+
+export async function getStaticPaths() {
+  const projects = await getCollection('projects', ({ data }) => !data.draft);
+  return projects.map((project) => ({ params: { lang: project.data.lang, id: project.id.split('/').pop()! }, props: { project } }));
+}
+
+interface Props { project: CollectionEntry<'projects'>; }
+const { project } = Astro.props;
+const { name, backend, platform, screenshot } = project.data;
+const isNeoGrama = Astro.params.id === "neograma";
+const linkClass = "text-(--accent-orange) underline underline-offset-[.25em] focus-visible:outline-2 focus-visible:outline-(--accent-orange) focus-visible:outline-offset-[5px]";
+const { Content } = await render(project);
+---
+
+<Layout title={`${name} | Russell Soza`} description={t(`Conoce ${name}, un proyecto de Russell Soza para ${platform} con backend en ${backend}.`, `Explore ${name}, a ${platform} project by Russell Soza built with ${backend}.`)}>
+  <main class="relative grid h-dvh grid-rows-[auto_minmax(0,1fr)] px-[clamp(2rem,6vw,7rem)] py-14 font-sans wrap-anywhere" id="contenido" tabindex="-1">
+    <TerminalFrame />
+    <nav class="font-mono relative mx-auto flex w-full max-w-[90rem] flex-wrap justify-between gap-2 pt-2 pb-5 text-[.85rem]" aria-label={t("Navegación del proyecto", "Project navigation")}>
+      <a class={linkClass} href={`/${Astro.currentLocale}/#proyectos`}>{t("← Volver a proyectos", "← Back to projects")}</a>
+      <a class={linkClass} href={`/${Astro.currentLocale}/#inicio`}>RUSSELL_</a>
+    </nav>
+    <article class="relative mx-auto grid w-full max-w-[90rem] auto-rows-max grid-cols-1 content-center-safe gap-[clamp(2rem,5vw,6rem)] overflow-auto
+      min-[55rem]:[@media(min-height:36rem)]:grid-cols-2 min-[55rem]:[@media(min-height:36rem)]:grid-rows-1 min-[55rem]:[@media(min-height:36rem)]:items-center" aria-labelledby="project-title">
+      <div class="mx-auto w-full max-w-[34rem] min-[55rem]:[@media(min-height:36rem)]:max-w-[85dvh]">
+        <ProjectMonitor name={name} screenshotPath={screenshot} />
+      </div>
+      <div class="min-w-0 min-[55rem]:[@media(min-height:36rem)]:max-h-full min-[55rem]:[@media(min-height:36rem)]:overflow-auto min-[55rem]:[@media(min-height:36rem)]:p-2 min-[55rem]:[@media(min-height:36rem)]:pr-4">
+        <header>
+          <p class="font-mono text-[.7rem] tracking-[.15em] text-(--text-muted)">~/proyectos/{Astro.params.id}.md</p>
+          <h1 class:list={["mt-2 text-[clamp(2rem,6vw,3.5rem)] leading-[1.2] font-bold text-(--accent-orange)", isNeoGrama ? "mb-[.4rem]" : "mb-4"]} id="project-title">{name}</h1>
+          {isNeoGrama ? (
+            <p class="font-mono text-[.82rem]">{t("Full stack · Desarrollo individual · 1 año de desarrollo", "Full stack · Solo development · 1 year of development")}</p>
+          ) : <dl class="flex flex-wrap gap-x-8 gap-y-3 font-mono text-[.85rem] [&>div]:flex [&>div]:gap-3 [&_dt]:text-(--text-muted)">
+            <div><dt>backend:</dt><dd>{backend}</dd></div>
+            <div><dt>{t("plataforma:", "platform:")}</dt><dd>{platform}</dd></div>
+          </dl>}
+        </header>
+        <div class:list={[
+          `[&_:where(h1,h2,h3,h4,h5,h6)]:mt-8 [&_:where(h1,h2,h3,h4,h5,h6)]:mb-4
+           [&_:where(h1,h2,h3,h4,h5,h6)]:font-bold [&_:where(h1,h2,h3,h4,h5,h6)]:leading-[1.35]
+           [&_:where(h1,h2,h3,h4,h5,h6)]:text-(--accent-orange) [&_:where(h1,h2)]:text-[1.6rem] [&_h3]:text-[1.25rem]
+           [&_:where(p,ul,ol,pre,blockquote,table)]:my-4 [&_:is(ul,ol)]:pl-6 [&_ul]:list-disc [&_ol]:list-decimal
+           [&_a]:text-(--accent-orange) [&_a]:underline [&_img]:h-auto [&_img]:max-w-full
+           [&_pre]:max-w-full [&_pre]:overflow-x-auto [&_pre]:p-4 [&_pre]:text-[.85rem]
+           [&_:not(pre)>code]:bg-(--bg-primary) [&_:not(pre)>code]:px-[.35em] [&_:not(pre)>code]:py-[.15em]
+           [&_blockquote]:border-l-2 [&_blockquote]:border-(--accent-orange) [&_blockquote]:pl-4 [&_blockquote]:text-(--text-muted)
+           [&_table]:block [&_table]:overflow-x-auto [&_table]:border-collapse
+           [&_:is(th,td)]:border [&_:is(th,td)]:border-(--border-color) [&_:is(th,td)]:px-3 [&_:is(th,td)]:py-2 [&_:is(th,td)]:text-left
+           [&_hr]:my-8 [&_hr]:border-(--border-color)`,
+          isNeoGrama
+            ? `my-4 text-[.9rem] leading-normal [&_code]:text-(--accent-screen)
+               [&_h2]:mt-[1.1rem] [&_h2]:mb-[.45rem] [&_h2]:text-[.95rem] [&_:is(p,ul)]:my-[.55rem] [&_li+li]:mt-[.35rem]
+               [&_dl]:mb-4 [&_dl]:grid [&_dl]:grid-cols-[auto_1fr] [&_dl]:gap-x-4 [&_dl]:gap-y-[.2rem] [&_dl]:text-[.85rem]
+               [&_dt]:text-(--text-muted) [@media(max-width:30rem)]:[&_dl]:grid-cols-1 [@media(max-width:30rem)]:[&_dd]:mb-[.4rem]`
+            : "my-8 leading-[1.85]",
+        ]}>
+          <Content />
+        </div>
+        <footer class="border-t border-(--border-color) pt-6 font-mono text-[.85rem]"><a class={linkClass} href={`/${Astro.currentLocale}/#proyectos`}>{t("← Explorar otros proyectos", "← Explore other projects")}</a></footer>
+      </div>
+    </article>
+  </main>
+</Layout>

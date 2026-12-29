@@ -1,67 +1,70 @@
-dockert ---
+---
+const t = (es: string, en: string) => Astro.currentLocale === "en" ? en : es;
 import TerminalFrame from './TerminalFrame.astro';
 
 // Completar con los datos de contacto reales.
-const email = '';
+const email = 'Russell.EduardoSoza.479@gmail.com';
 const socialLinks = [
   { label: 'LinkedIn', href: '' },
   { label: 'Instagram', href: '' },
   { label: 'GitHub', href: '' },
 ];
+const fieldClass = 'w-full min-w-0 rounded-none border-(--border-color) bg-(--bg-primary) px-4 py-[.7rem] font-sans text-[.9rem] text-(--text-main) outline-none placeholder:text-(--text-muted)/75 focus-visible:border-(--accent-orange) focus-visible:bg-[color-mix(in_srgb,var(--accent-orange)_5%,var(--bg-primary))] motion-safe:transition-colors motion-safe:duration-200';
 ---
 
-<section class="terminal-section section-flow" id="contacto" aria-labelledby="contacto-title">
+<section class="terminal-section relative isolate grid items-start [overflow-anchor:none] min-h-(--section-height) px-[clamp(1.5rem,5vw,4rem)] py-16 bg-(--bg-primary) font-mono" id="contacto" aria-labelledby="contacto-title">
   <TerminalFrame />
-  <div class="terminal-viewport contact-shell">
-    <div class="contact-layout">
-      <div class="contact-intro">
-        <h2 id="contacto-title" class="sr-only">Contacto</h2>
-        <button class="open-command" type="button" aria-controls="contact-window" aria-expanded="false" aria-label="Abrir ventana de contacto">
-          <span class="prompt-user">russell@portafolio</span><span class="prompt-muted">:</span><span>~/contacto</span><span class="prompt-muted">$</span>
-          <span class="command-name">./enviar-mensaje.sh</span>
+  <div class="terminal-viewport relative z-1 mx-auto w-full max-w-7xl">
+    <div class="grid items-start gap-[clamp(2rem,5vw,5rem)] min-[55rem]:grid-cols-[minmax(0,.8fr)_minmax(0,1.2fr)]">
+      <div class="min-w-0 pt-4 min-[55rem]:pt-28">
+        <h2 id="contacto-title" class="sr-only font-sans">{t("Contacto", "Contact")}</h2>
+        <button class="open-command group block w-full cursor-pointer bg-transparent p-1 text-left text-[clamp(.75rem,1.3vw,1rem)] wrap-anywhere text-(--text-main) focus-visible:outline-2 focus-visible:outline-(--accent-orange) focus-visible:outline-offset-[3px]" type="button" aria-controls="contact-window" aria-expanded="false" aria-label={t("Abrir ventana de contacto", "Open contact window")}>
+          <span class="text-(--accent-orange)">russell@portafolio</span><span class="text-(--text-muted)">:</span><span>~/contacto</span><span class="text-(--text-muted)">$</span>
+          <span class="ml-[.5ch] font-bold underline-offset-[.25em] group-hover:underline group-[.reopen-ready]:underline group-[.reopen-ready]:text-(--accent-orange)">{t("./enviar-mensaje.sh", "./send-message.sh")}</span>
         </button>
-        <div class="terminal-log" aria-label="Salida de la terminal">
-          <p><span>[ inicio ]</span> Abriendo pestaña de correo...</p>
-          <p><span>$</span> cargar formulario --ventana</p>
-          <p><span>[ listo ]</span> nombre · correo · asunto · mensaje</p>
-          <p><span>$</span> listar enlaces --adicionales</p>
-          <p class="log-links">LinkedIn / Instagram / GitHub</p>
-          <p class="window-status"><span>[ listo ]</span> Ventana de contacto abierta.</p>
+        <div class="terminal-log mt-6 ml-1 text-xs leading-[1.8] wrap-anywhere text-(--text-muted) [&>p]:mb-[.65rem] [&>p>span]:text-[color-mix(in_srgb,var(--accent-orange)_65%,var(--text-muted))] [&>.is-typing]:after:absolute [&>.is-typing]:after:text-(--accent-orange) [&>.is-typing]:after:content-['▌']" aria-label={t("Salida de la terminal", "Terminal output")}>
+          <p><span>{t("[ inicio ]", "[ start ]")}</span> {t("Abriendo pestaña de correo...", "Opening mail tab...")}</p>
+          <p><span>$</span> {t("cargar formulario --ventana", "load form --window")}</p>
+          <p><span>{t("[ listo ]", "[ ready ]")}</span> {t("nombre · correo · asunto · mensaje", "name · email · subject · message")}</p>
+          <p><span>$</span> {t("listar enlaces --adicionales", "list links --additional")}</p>
+          <p class="pl-4 text-(--text-main)">LinkedIn / Instagram / GitHub</p>
+          <p class="window-status"><span>{t("[ listo ]", "[ ready ]")}</span> {t("Ventana de contacto abierta.", "Contact window open.")}</p>
           <p class="log-cursor" aria-hidden="true">$ <span>▌</span></p>
         </div>
       </div>
-    <div class="contact-card" id="contact-window" hidden role="region" aria-label="Ventana de contacto">
-      <div class="window-bar">
+    <div class="min-w-0 border border-(--accent-orange)/30 bg-(--bg-card) shadow-[8px_8px_0_var(--border-color)] [&[hidden]]:block! [&[hidden]]:invisible [&[hidden]]:pointer-events-none" id="contact-window" hidden role="region" aria-label={t("Ventana de contacto", "Contact window")}>
+      <div class="flex min-h-[2.6rem] items-center justify-between gap-4 border-b border-(--accent-orange)/25 bg-(--bg-primary) py-[.35rem] pr-2 pl-4 text-[.7rem] text-(--text-muted)">
         <span>contacto.mail — russell@portafolio</span>
-        <button class="close-window" type="button" aria-label="Cerrar ventana de contacto" title="Cerrar ventana">×</button>
+        <button class="close-window grid size-[1.9rem] cursor-pointer place-items-center border border-(--border-color) bg-transparent text-[1.35rem] leading-none text-(--text-main) hover:border-(--accent-orange) hover:bg-(--accent-orange) hover:text-(--bg-primary) focus-visible:outline-2 focus-visible:outline-(--accent-orange) focus-visible:outline-offset-[3px]" type="button" aria-label={t("Cerrar ventana de contacto", "Close contact window")} title={t("Cerrar ventana", "Close window")}>×</button>
       </div>
-      <div class="terminal-content">
-      <p class="form-title">&gt; nuevo_mensaje<span aria-hidden="true">_</span></p>
-      <form id="contact-form" data-email={email}>
-        <div class="form-row">
-          <label><span><b>01</b> nombre:</span><input name="nombre" type="text" autocomplete="name" required maxlength="100" placeholder="Escribe tu nombre" /></label>
-          <label><span><b>02</b> correo:</span><input name="correo" type="email" autocomplete="email" required maxlength="254" placeholder="tu@correo.com" /></label>
+      <div class="p-[clamp(1.25rem,3vw,2rem)]">
+      <p class="mb-[.85rem] border-b border-dashed border-(--border-color) pb-[.65rem] text-[.9rem] text-(--accent-orange) [&>span]:text-(--text-main)">&gt; {t("nuevo_mensaje", "new_message")}<span aria-hidden="true">_</span></p>
+      <form class="grid gap-4 [&_label]:grid [&_label]:min-w-0 [&_label]:gap-[.55rem] [&_label]:text-[.8rem] [&_label]:text-(--accent-orange) [&_b]:mr-[.8rem] [&_b]:font-normal [&_b]:text-(--text-muted)" id="contact-form" data-email={email}>
+        <div class="grid gap-4 sm:grid-cols-2">
+          <label><span><b>01</b> {t("Nombre:", "name:")}</span><input class:list={[fieldClass, "border-b"]} name="nombre" type="text" autocomplete="name" required maxlength="100" placeholder={t("Escribe tu nombre", "Enter your name")} /></label>
+          <label><span><b>02</b> {t("Correo electrónico:", "email:")}</span><input class:list={[fieldClass, "border-b"]} name="correo" type="email" autocomplete="email" required maxlength="254" placeholder={t("tu@correo.com", "you@example.com")} /></label>
         </div>
-        <label><span><b>03</b> asunto:</span><input name="asunto" type="text" required maxlength="150" placeholder="Escribe el asunto" /></label>
-        <label><span><b>04</b> mensaje:</span><textarea name="mensaje" required maxlength="5000" rows="5" placeholder="Escribe tu mensaje aquí..."></textarea></label>
-        <div class="terminal-actions">
-          <button type="submit"><span aria-hidden="true">&gt;</span> ejecutar envío<span aria-hidden="true"> ↗</span></button>
-          <p class="form-note" id="contact-status" role="status" aria-live="polite">[ espera ] Se abrirá tu aplicación de correo para completar el envío.</p>
+        <label><span><b>03</b> {t("Asunto:", "subject:")}</span><input class:list={[fieldClass, "border-b"]} name="asunto" type="text" required maxlength="150" placeholder={t("Escribe el asunto", "Enter the subject")} /></label>
+        <label><span><b>04</b> {t("Mensaje:", "message:")}</span><textarea class:list={[fieldClass, "min-h-28 resize-y border"]} name="mensaje" required maxlength="5000" rows="5" placeholder={t("Escribe tu mensaje aquí...", "Write your message here...")}></textarea></label>
+        <div class="flex flex-wrap items-center gap-x-6 gap-y-4 border-t border-dashed border-(--border-color) pt-[.85rem]">
+          <button class="w-fit cursor-pointer border border-(--accent-orange) bg-transparent px-4 py-[.8rem] text-[.8rem] text-(--accent-orange) hover:bg-(--accent-orange) hover:text-(--bg-primary) motion-safe:transition-colors motion-safe:duration-200 focus-visible:outline-2 focus-visible:outline-(--accent-orange) focus-visible:outline-offset-[3px]" type="submit"><span aria-hidden="true">&gt;</span> {t("Abrir borrador de correo", "open email draft")}<span aria-hidden="true"> ↗</span></button>
+          <p class="flex-[1_1_15rem] font-sans text-[.72rem] leading-normal text-(--text-muted)" id="contact-status" role="status" aria-live="polite">{t("Se abrirá tu aplicación de correo con el mensaje listo para revisar y enviar.", "[ waiting ] Your email app will open so you can send the message.")}</p>
         </div>
       </form>
       </div>
     </div>
     </div>
 
-    <div class="socials" aria-label="Redes sociales">
-      <div>
-        {socialLinks.map(({ label, href }) => href && <a href={href} target="_blank" rel="noopener noreferrer">{label} <span aria-hidden="true">↗</span></a>)}
+    <div class="flex flex-wrap justify-between gap-x-8 gap-y-4 pt-8 text-xs" aria-label={t("Redes sociales", "Social links")}>
+      <div class="flex flex-wrap gap-x-6 gap-y-4">
+        {socialLinks.map(({ label, href }) => href && <a class="text-(--text-main) hover:text-(--accent-orange) before:text-(--text-muted) before:content-['./'] [&>span]:text-(--accent-orange) motion-safe:transition-colors motion-safe:duration-200 focus-visible:outline-2 focus-visible:outline-(--accent-orange) focus-visible:outline-offset-[3px]" href={href} target="_blank" rel="noopener noreferrer">{label} <span aria-hidden="true">↗</span></a>)}
       </div>
     </div>
   </div>
 </section>
 
 <script>
+  const en = document.documentElement.lang === "en";
   const windowPanel = document.querySelector<HTMLElement>('#contact-window');
   const openCommand = document.querySelector<HTMLButtonElement>('#contacto .open-command');
   const closeWindow = document.querySelector<HTMLButtonElement>('#contacto .close-window');
@@ -105,7 +108,7 @@ const socialLinks = [
     if (!windowPanel || opening || closing || !windowPanel.hidden) return;
     opening = true;
     openCommand?.classList.remove('reopen-ready');
-    if (windowStatus) windowStatus.textContent = '[ listo ] Abriendo ventana de contacto...';
+    if (windowStatus) windowStatus.textContent = en ? '[ ready ] Opening contact window...' : '[ listo ] Abriendo ventana de contacto...';
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (!reducedMotion) {
       await typeMessages();
@@ -114,7 +117,7 @@ const socialLinks = [
     }
     windowPanel.hidden = false;
     openCommand?.setAttribute('aria-expanded', 'true');
-    if (windowStatus) windowStatus.textContent = '[ listo ] Ventana de contacto abierta.';
+    if (windowStatus) windowStatus.textContent = en ? '[ ready ] Contact window open.' : '[ listo ] Ventana de contacto abierta.';
     if (!reducedMotion) {
       windowPanel.animate([
         { opacity: 0, transform: 'translateY(20px) scale(.92)', filter: 'blur(4px)' },
@@ -152,7 +155,7 @@ const socialLinks = [
     }
     windowPanel.hidden = true;
     closing = false;
-    if (windowStatus) windowStatus.textContent = '[ cerrado ] Pulsa ./enviar-mensaje.sh arriba para abrir de nuevo.';
+    if (windowStatus) windowStatus.textContent = en ? '[ closed ] Select ./send-message.sh above to reopen.' : '[ cerrado ] Pulsa ./enviar-mensaje.sh arriba para abrir de nuevo.';
     openCommand?.classList.add('reopen-ready');
     openCommand?.setAttribute('aria-expanded', 'false');
     openCommand?.focus({ preventScroll: true });
@@ -164,7 +167,7 @@ const socialLinks = [
     const recipient = form.dataset.email;
     const status = document.querySelector<HTMLElement>('#contact-status');
     if (!recipient) {
-      if (status) status.textContent = 'El correo de destino aún no está configurado.';
+      if (status) status.textContent = en ? 'The recipient address has not been configured.' : 'El correo de destino aún no está configurado.';
       return;
     }
     const data = new FormData(form);
@@ -172,67 +175,16 @@ const socialLinks = [
     const sender = String(data.get('correo') || '').trim();
     const subject = String(data.get('asunto') || '').trim();
     const message = String(data.get('mensaje') || '').trim();
-    const body = `Hola Russell,\n\n${message}\n\n—\n${name}\n${sender}`;
+    const body = `${en ? "Hi" : "Hola"} Russell,\n\n${message}\n\n—\n${name}\n${sender}`;
     const url = `mailto:${recipient}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-    window.location.href = url;
-    if (status) status.textContent = 'Revisa tu aplicación de correo para enviar el mensaje.';
+    window.open(url, '_blank', 'noopener,noreferrer');
+    if (status) status.textContent = en ? 'Check your email app to send your message.' : 'Revisa tu aplicación de correo para enviar el mensaje.';
   });
 </script>
 
 <style>
-  section { position: relative; isolation: isolate; display: grid; align-items: start; overflow-anchor: none; min-height: var(--section-height); padding: 4rem clamp(1.5rem, 5vw, 4rem); background: var(--bg-primary); font-family: var(--font-mono); }
-  .contact-shell { position: relative; z-index: 1; width: min(100%, 80rem); margin: 0 auto; }
-  .contact-layout { display: grid; align-items: start; gap: clamp(2rem, 5vw, 5rem); }
-  .contact-intro { min-width: 0; padding-top: 1rem; }
-  .open-command { display: block; width: 100%; padding: .25rem; border: 0; background: transparent; color: var(--text-main); font: inherit; font-size: clamp(.75rem, 1.3vw, 1rem); text-align: left; overflow-wrap: anywhere; cursor: pointer; }
-  .open-command:hover .command-name { text-decoration: underline; text-underline-offset: .25em; }
-  .open-command.reopen-ready .command-name { color: var(--accent-orange); text-decoration: underline; text-underline-offset: .25em; }
-  .prompt-user { color: var(--accent-orange); }
-  .prompt-muted { color: var(--text-muted); }
-  .command-name { margin-left: .5ch; font-weight: 700; }
-  .terminal-log { margin: 1.5rem 0 0 .25rem; color: var(--text-muted); font-size: .75rem; line-height: 1.8; overflow-wrap: anywhere; }
-  .terminal-log .is-typing::after { position: absolute; content: '▌'; color: var(--accent-orange); }
-  .terminal-log p { margin: 0 0 .65rem; }
-  .terminal-log p > span { color: color-mix(in srgb, var(--accent-orange) 65%, var(--text-muted)); }
-  .terminal-log .log-links { padding-left: 1rem; color: var(--text-main); }
-  .log-cursor span { animation: cursor-blink 1.1s steps(1) infinite; }
-  @keyframes cursor-blink { 50% { opacity: 0; } }
-  @media (prefers-reduced-motion: reduce) { .log-cursor span { animation: none; } }
-  .contact-card { min-width: 0; border: 1px solid color-mix(in srgb, var(--accent-orange) 30%, transparent); background: var(--bg-card); box-shadow: 8px 8px 0 var(--border-color); }
-  /* Preserve the window footprint even against Tailwind’s hidden reset. */
-  .contact-card[hidden] { display: block !important; visibility: hidden; pointer-events: none; }
-  .window-bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 2.6rem; padding: .35rem .5rem .35rem 1rem; border-bottom: 1px solid color-mix(in srgb, var(--accent-orange) 25%, transparent); background: var(--bg-primary); color: var(--text-muted); font-size: .7rem; }
-  .close-window { display: grid; place-items: center; width: 1.9rem; height: 1.9rem; padding: 0; border: 1px solid var(--border-color); background: transparent; color: var(--text-main); font: inherit; font-size: 1.35rem; line-height: 1; cursor: pointer; }
-  .close-window:hover { border-color: var(--accent-orange); background: var(--accent-orange); color: var(--bg-primary); }
-  .terminal-content { padding: clamp(1.25rem, 3vw, 2rem); }
-  .form-title { margin: 0 0 .85rem; padding-bottom: .65rem; border-bottom: 1px dashed var(--border-color); color: var(--accent-orange); font-size: .9rem; }
-  .form-title span { color: var(--text-main); }
-  form, label { display: grid; gap: .55rem; }
-  form { gap: 1rem; }
-  .form-row { display: grid; gap: 1rem; }
-  label { min-width: 0; color: var(--accent-orange); font-size: .8rem; }
-  label b { margin-right: .8rem; color: var(--text-muted); font-weight: 400; }
-  input, textarea { width: 100%; min-width: 0; border: 0; border-bottom: 1px solid var(--border-color); border-radius: 0; background: var(--bg-primary); color: var(--text-main); padding: .7rem 1rem; font: inherit; font-size: .9rem; outline: none; transition: border-color .2s, background .2s; }
-  textarea { resize: vertical; min-height: 7rem; border: 1px solid var(--border-color); }
-  input::placeholder, textarea::placeholder { color: var(--text-muted); opacity: .75; }
-  input:focus-visible, textarea:focus-visible { border-color: var(--accent-orange); background: color-mix(in srgb, var(--accent-orange) 5%, var(--bg-primary)); }
-  .terminal-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 1rem 1.5rem; border-top: 1px dashed var(--border-color); padding-top: .85rem; }
-  .terminal-actions button { width: fit-content; border: 1px solid var(--accent-orange); background: transparent; color: var(--accent-orange); padding: .8rem 1rem; font: inherit; font-size: .8rem; cursor: pointer; transition: background .2s, color .2s; }
-  .terminal-actions button:hover { background: var(--accent-orange); color: var(--bg-primary); }
-  button:focus-visible, a:focus-visible { outline: 2px solid var(--accent-orange); outline-offset: 3px; }
-  .form-note { margin: 0; flex: 1 1 15rem; color: var(--text-muted); font-size: .72rem; line-height: 1.5; }
-  .socials { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem 2rem; padding: 2rem 0 0; font-size: .75rem; }
-  .socials > span { color: var(--accent-orange); overflow-wrap: anywhere; }
-  .socials > div { display: flex; flex-wrap: wrap; gap: 1rem 1.5rem; }
-  a { color: var(--text-main); text-decoration: none; transition: color .2s; }
-  a:hover { color: var(--accent-orange); }
-  a::before { content: './'; color: var(--text-muted); }
-  a span { color: var(--accent-orange); }
-  @media (min-width: 40rem) { .form-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (min-width: 55rem) {
-    .contact-layout { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); }
-    .contact-intro { padding-top: 7rem; }
+  @media (prefers-reduced-motion: no-preference) {
+    .log-cursor span { animation: cursor-blink 1.1s steps(1) infinite; }
   }
-  @media (prefers-reduced-motion: reduce) { input, textarea, button, a { transition: none; } }
-  h2, input, textarea, .form-note { font-family: var(--font-sans); }
+  @keyframes cursor-blink { 50% { opacity: 0; } }
 </style>

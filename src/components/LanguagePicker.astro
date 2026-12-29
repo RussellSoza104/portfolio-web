@@ -1,0 +1,52 @@
+---
+const languages = [
+  { locale: 'es', name: 'Español', flag: '/flags/ni.png' },
+  { locale: 'en', name: 'English', flag: '/flags/us.png' },
+];
+const current = languages.find(item => item.locale === Astro.currentLocale) ?? languages[0];
+const label = current.locale === 'en' ? 'Change language' : 'Cambiar idioma';
+---
+
+<details class="group relative z-5 text-(--text-main)" id="language-picker">
+  <summary class="flex min-h-[44px] cursor-pointer items-center justify-center gap-[.6rem] focus-visible:outline-2 focus-visible:outline-(--accent-orange) focus-visible:outline-offset-2 border border-[color-mix(in_srgb,var(--text-muted)_38%,var(--bg-card))] bg-(--bg-card) list-none rounded-3xl px-[.8rem] hover:border-(--accent-orange) group-open:border-(--accent-orange) [&::-webkit-details-marker]:hidden" aria-label={label + ' · ' + current.name} title={label}>
+    <img class="block h-auto w-[26px]" src={current.flag} alt="" width="26" height="20" />
+    <span class="size-[.45rem] -translate-y-[2px] rotate-45 border-r-[1.5px] border-b-[1.5px] border-(--text-muted) group-open:translate-y-[2px] group-open:rotate-225" aria-hidden="true"></span>
+  </summary>
+  <ul class="border border-[color-mix(in_srgb,var(--text-muted)_38%,var(--bg-card))] bg-(--bg-card) absolute top-[calc(100%+.4rem)] right-0 w-max rounded-2xl p-[.3rem] shadow-[0_6px_20px_#0004]">
+    {languages.map(({ locale, name, flag }) => (
+      <li>
+        <a class="flex min-h-[44px] cursor-pointer items-center justify-center gap-[.6rem] focus-visible:outline-2 focus-visible:outline-(--accent-orange) focus-visible:outline-offset-2 rounded-[.7rem] px-3 hover:bg-[color-mix(in_srgb,var(--accent-orange)_16%,var(--bg-card))] aria-current:bg-[color-mix(in_srgb,var(--accent-orange)_16%,var(--bg-card))]" href={Astro.url.pathname.replace(/^\/(es|en)(?=\/|$)/, '/' + locale)}
+          hreflang={locale} aria-label={name} lang={locale} title={name}
+          aria-current={current.locale === locale ? 'true' : undefined}>
+          <img class="block h-auto w-[26px]" src={flag} alt="" width="26" height="20" />
+          <span class="w-[1ch] text-(--accent-orange)" aria-hidden="true">{current.locale === locale && '✓'}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</details>
+
+<script>
+  const picker = document.querySelector<HTMLDetailsElement>('#language-picker');
+  if (picker) {
+    document.addEventListener('pointerdown', event => {
+      if (event.target instanceof Node && !picker.contains(event.target)) picker.open = false;
+    });
+    picker.addEventListener('focusout', event => {
+      if (!picker.contains(event.relatedTarget as Node | null)) picker.open = false;
+    });
+    picker.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && picker.open) {
+        picker.open = false;
+        picker.querySelector('summary')?.focus();
+      }
+    });
+    picker.querySelectorAll('a').forEach(link => {
+      link.search = location.search;
+      link.hash = location.hash;
+      link.addEventListener('click', () => {
+        try { localStorage.setItem('portfolio-language', link.hreflang); } catch {}
+      });
+    });
+  }
+</script>

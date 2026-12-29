@@ -1,34 +1,35 @@
 ---
+const t = (es: string, en: string) => Astro.currentLocale === "en" ? en : es;
 import Prompt from './Prompt.astro';
 import TerminalFrame from './TerminalFrame.astro';
 
 const technologies = [
   { area: 'Backend', tools: 'C# · .NET · SQL Server · WCF' },
   { area: 'Web', tools: 'React · Next.js · TypeScript · Tailwind CSS' },
-  { area: 'Móvil', tools: 'Flutter' },
+  { area: t("Móvil", "Mobile"), tools: 'Flutter' },
 ];
 ---
 
-<section id="sobre-mi" aria-labelledby="sobre-mi-title" class="terminal-section relative flex min-h-(--section-height) w-full flex-col justify-center overflow-hidden border-b border-(--border-color) bg-(--bg-primary) py-16 font-sans text-[clamp(0.85rem,1.3vw,1rem)] leading-[1.7] isolate"
+<section id="sobre-mi" aria-labelledby="sobre-mi-title" class="terminal-section relative flex h-(--section-height) min-h-0 [overflow-anchor:none] w-full flex-col justify-center overflow-hidden border-b border-(--border-color) bg-(--bg-primary) py-16 font-sans text-[clamp(0.85rem,1.3vw,1rem)] leading-[1.7] isolate"
 >
-  <h2 id="sobre-mi-title" class="sr-only">Sobre mí</h2>
+  <h2 id="sobre-mi-title" class="sr-only">{t("Sobre mí", "About me")}</h2>
   <TerminalFrame />
 
-  <div class="terminal-viewport relative z-1 mx-auto w-full max-w-3xl px-6 sm:px-8" data-terminal-root>
-    <Prompt cmd="cat sobre_mi.txt" />
+  <div class="terminal-viewport min-h-0 max-h-[calc(var(--section-height)-8rem)] overflow-auto pb-3 relative z-1 mx-auto w-full max-w-3xl px-6 sm:px-8" data-terminal-root>
+    <Prompt cmd={t("cat sobre_mi.txt", "cat about_me.txt")} />
 
     <div class="mt-4 flex flex-col gap-5 text-(--text-main) wrap-anywhere" data-terminal-output>
       <p class="m-0">
-        Trabajo en sistemas que ayudan a evaluar solicitudes de crédito en Centroamérica. Me interesa tanto la lógica que procesa los datos como la interfaz que usan las personas para consultarlos.
+        {t("Me gusta entender cómo encaja un cambio en el resto de una aplicación. Cuando un equipo necesita un dato nuevo, empiezo por entender para qué lo va a usar. Después reviso de dónde obtenerlo, qué servicios deben cambiar y cómo presentarlo en pantalla.", "I work on systems that help evaluate credit applications in Central America. I’m interested in both the logic that processes the data and the interface people use to explore it.")}
       </p>
       <p class="m-0">
-        Busco oportunidades internacionales como desarrollador full stack. Mi objetivo es crecer hacia el liderazgo técnico y la arquitectura de software.
+        {t("Busco oportunidades internacionales como ingeniero full stack. Quiero crecer hacia la arquitectura de software y el liderazgo técnico, participar en las decisiones de diseño y ayudar a otros desarrolladores a llevarlas a la práctica.", "I’m looking for international opportunities as a full-stack developer. My goal is to grow into technical leadership and software architecture.")}
       </p>
-      <p class="m-0"><span class="font-mono text-(--accent-orange)">Inglés:</span> nivel intermedio · 5 años de estudio.</p>
+      <p class="m-0"><span class="font-mono text-(--accent-orange)">{t("Inglés:", "English:")}</span> {t("nivel intermedio.", "intermediate · 5 years of study.")}</p>
     </div>
 
-    <Prompt cmd="cat tecnologias.txt" />
-    <dl class="font-mono mt-4 grid gap-3.5" aria-label="Tecnologías" data-terminal-output>
+    <Prompt cmd={t("cat tecnologias.txt", "cat technologies.txt")} />
+    <dl class="font-mono mt-4 grid gap-3.5" aria-label={t("Tecnologías", "Technologies")} data-terminal-output>
       {technologies.map(({ area, tools }) => (
         <div class="grid gap-1 sm:grid-cols-[7rem_minmax(0,1fr)] sm:gap-4">
           <dt class="text-(--accent-orange)">{area.toLowerCase()}:</dt>

@@ -1,0 +1,58 @@
+---
+import '../styles/global.css';
+import TerminalFrame from '../components/TerminalFrame.astro';
+
+const messages = {
+  es: { heading: 'Página no encontrada', command: 'cd /pagina-desconocida', home: 'Volver al inicio' },
+  en: { heading: 'Page not found', command: 'cd /unknown-page', home: 'Back to home' },
+};
+---
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="robots" content="noindex" />
+    <title>404 | Russell Soza</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script>
+      import { chooseLanguage } from '../i18n/locale';
+
+      // El alojamiento entrega el mismo 404.html para todas las rutas.
+      const prefix = location.pathname.split('/')[1];
+      const lang = prefix === 'es' || prefix === 'en' ? prefix : chooseLanguage();
+      document.documentElement.lang = lang;
+      const heading = document.querySelector(`[data-locale="${lang}"] h1`);
+      if (heading) document.title = `404 · ${heading.textContent} | Russell Soza`;
+    </script>
+  </head>
+  <body class="bg-(--bg-primary) font-mono text-(--text-main)">
+    <main>
+      {Object.entries(messages).map(([lang, copy]) => (
+        <div data-locale={lang} class="relative isolate grid min-h-dvh place-items-center px-10 py-24 sm:px-16">
+          <TerminalFrame lang={lang} />
+          <div class="relative w-full max-w-xl">
+            <p class="text-sm text-(--text-muted) sm:text-base" aria-hidden="true">
+              <span class="text-(--accent-orange)">~$</span> {copy.command}
+            </p>
+            <p class="my-6 text-[clamp(4rem,14vw,8rem)] leading-none font-bold text-(--accent-orange)">
+              <span aria-hidden="true">[</span>404<span aria-hidden="true">]</span>
+            </p>
+            <h1 class="text-xl font-bold sm:text-3xl">{copy.heading}</h1>
+            <a href={`/${lang}/`} hreflang={lang} class="mt-8 inline-flex min-h-12 items-center gap-3 bg-(--accent-orange) px-5 text-sm font-bold text-(--bg-primary) hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--accent-orange)">
+              <span aria-hidden="true">←</span> {copy.home}
+            </a>
+            <noscript>
+              <a class="ml-4 inline-block py-3 underline" href="/en/" lang="en">Home (English)</a>
+            </noscript>
+          </div>
+        </div>
+      ))}
+    </main>
+  </body>
+</html>
+
+<style>
+  :global(html[lang="es"]) [data-locale="en"],
+  :global(html[lang="en"]) [data-locale="es"] { display: none; }
+</style>

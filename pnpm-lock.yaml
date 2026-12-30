@@ -14,6 +14,12 @@ importers:
       astro:
         specifier: ^7.4.13
         version: 7.4.13(jiti@2.7.0)(yaml@2.9.1)
+      fontkitten:
+        specifier: 1.0.3
+        version: 1.0.3
+      sharp:
+        specifier: 0.35.5
+        version: 0.35.5
       tailwindcss:
         specifier: ^4.3.5
         version: 4.3.5

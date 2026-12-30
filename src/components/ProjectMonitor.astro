@@ -5,7 +5,7 @@ import { existsSync } from 'node:fs';
 interface Props { name: string; screenshotPath?: string; partogram?: boolean; }
 const { name, screenshotPath, partogram } = Astro.props;
 const hasScreenshot = screenshotPath && existsSync(`public${screenshotPath}`);
-const points = [[30,148], [90,128], [130,128], [170,108], [210,68], [250,48], [290,28], [350,8]];
+import { partogramPoints as points } from '../partogram';
 const illustrated = partogram && !hasScreenshot;
 ---
 

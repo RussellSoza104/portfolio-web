@@ -76,3 +76,19 @@ All commands are run from the root of the project, from a terminal:
 ## 👀 Want to learn more?
 
 Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+
+## Azure Static Web Apps Free
+
+La publicación usa el contenido de `dist/`. El archivo `public/staticwebapp.config.json` se copia a la raíz de esa carpeta. No se necesita una API para el formulario de correo.
+
+Define `SITE_URL` en el entorno de compilación con la URL HTTPS de producción que Azure asigne a la aplicación, sin rutas ni parámetros. Para probar localmente en Bash, sustituye el valor de ejemplo por el dominio asignado.
+
+```bash
+SITE_URL=https://nombre-asignado.azurestaticapps.net pnpm build
+```
+
+Sin esta variable, la compilación local omite las URL absolutas y el sitemap queda vacío. Al cambiar de dominio, actualiza la variable y vuelve a compilar.
+
+- Astro genera la política de scripts y estilos por página. Azure añade las restricciones de marcos, objetos, formularios y URL base. El formulario abre un borrador con `mailto:`. Si se activa un envío HTTP en el futuro, habrá que revisar `form-action`.
+- Solo los archivos versionados de `/_astro/` usan caché inmutable. Si sustituyes una fuente antes de siete días, cambia su nombre y actualiza las referencias CSS y de precarga.
+- Verifica tras el despliegue las cabeceras HTTP, la respuesta 404 para rutas inexistentes en ambos idiomas y el dominio publicado en `/robots.txt` y `/sitemap.xml`. La vista previa de Astro no aplica las reglas de Azure.

@@ -3,8 +3,18 @@ const t = (es: string, en: string) => Astro.currentLocale === "en" ? en : es;
 import "../styles/global.css";
 import Footer from "../components/Footer.astro";
 
-interface Props { title?: string; description?: string; }
+import { languages } from '../projectRoutes';
+import { socialProfiles } from '../socialProfiles';
+
+interface Props {
+  title?: string;
+  description?: string;
+  translations?: readonly string[];
+  projectName?: string;
+}
 const {
+  translations = languages,
+  projectName,
   title = t("Russell Soza | Ingeniero de software", "Russell Soza | Software Engineer"),
   description = t(
     "Soy Russell Soza, ingeniero de software en Nicaragua. Desarrollo aplicaciones empresariales con .NET, integro servicios y resuelvo incidentes en producción.",
@@ -13,12 +23,45 @@ const {
 } = Astro.props;
 const canonical = Astro.site && new URL(Astro.url.pathname, Astro.site);
 const alternate = (lang: string) => new URL(Astro.url.pathname.replace(/^\/(es|en)\//, '/' + lang + '/'), Astro.site);
+const neoGrama = Astro.params.id === 'neograma';
+const imagePath = `/social/${neoGrama ? 'neograma' : 'portfolio'}-${Astro.currentLocale}.png`;
+const socialImage = Astro.site && new URL(imagePath, Astro.site).href;
+const imageAlt = neoGrama
+  ? t('NeoGrama, seguimiento del trabajo de parto. Ilustración de un partograma digital de Russell Soza.',
+      'NeoGrama, tracking the progress of labor. Digital partogram illustration by Russell Soza.')
+  : t('Russell Soza, ingeniero de software en Nicaragua.', 'Russell Soza, software engineer in Nicaragua.');
+const profiles = Object.values(socialProfiles).filter(Boolean);
+const person = {
+  '@type': 'Person',
+  '@id': Astro.site && new URL('/#russell-soza', Astro.site).href,
+  name: 'Russell Soza',
+  jobTitle: t('Ingeniero de software', 'Software Engineer'),
+  worksFor: { '@type': 'Organization', name: 'Grupo Monge' },
+  sameAs: profiles.length ? profiles : undefined,
+};
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@type': projectName ? 'WebPage' : 'ProfilePage',
+  url: canonical?.href,
+  inLanguage: Astro.currentLocale,
+  name: title,
+  description,
+  mainEntity: projectName ? {
+    '@type': neoGrama ? 'SoftwareApplication' : 'CreativeWork',
+    name: projectName,
+    description,
+    author: person,
+  } : person,
+};
+
 ---
 <!doctype html>
 <html class="min-h-screen bg-(--bg-primary) text-(--text-main) motion-safe:scroll-smooth" lang={Astro.currentLocale}>
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width" />
+		<link rel="preload" href="/fonts/ibm-plex-sans.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
+		<link rel="preload" href="/fonts/ibm-plex-mono-400.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<link rel="icon" href="/favicon.ico" />
 		<meta name="generator" content={Astro.generator} />
@@ -27,18 +70,29 @@ const alternate = (lang: string) => new URL(Astro.url.pathname.replace(/^\/(es|e
         {canonical && (
           <>
             <link rel="canonical" href={canonical} />
-            <link rel="alternate" hreflang="es" href={alternate("es")} />
-            <link rel="alternate" hreflang="en" href={alternate("en")} />
+            {translations.map(lang => <link rel="alternate" hreflang={lang} href={alternate(lang)} />)}
             <meta property="og:url" content={canonical.href} />
           </>
         )}
+        <script type="application/ld+json" set:html={JSON.stringify(structuredData).replaceAll('<', '\\u003c')} />
         <meta property="og:site_name" content="Russell Soza" />
-        <meta property="og:locale:alternate" content={t("en_US", "es_NI")} />
+        {translations.length > 1 && <meta property="og:locale:alternate" content={t("en_US", "es_NI")} />}
         <meta property="og:type" content="website" />
         <meta property="og:locale" content={t("es_NI", "en_US")} />
         <meta property="og:title" content={title} />
         <meta property="og:description" content={description} />
-        <meta name="twitter:card" content="summary" />
+        {socialImage && (
+          <>
+            <meta property="og:image" content={socialImage} />
+            <meta property="og:image:type" content="image/png" />
+            <meta property="og:image:width" content="1200" />
+            <meta property="og:image:height" content="630" />
+            <meta property="og:image:alt" content={imageAlt} />
+            <meta name="twitter:image" content={socialImage} />
+            <meta name="twitter:image:alt" content={imageAlt} />
+          </>
+        )}
+        <meta name="twitter:card" content={socialImage ? 'summary_large_image' : 'summary'} />
         <meta name="twitter:title" content={title} />
         <meta name="twitter:description" content={description} />
 	</head>

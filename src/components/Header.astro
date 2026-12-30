@@ -1,9 +1,9 @@
 ---
 import LanguagePicker from "./LanguagePicker.astro";
 const t = (es: string, en: string) => Astro.currentLocale === "en" ? en : es;
-import { existsSync } from "node:fs";
+import { cvPath } from "../cv";
 
-const hasCv = existsSync("public/cv.pdf");
+const cv = cvPath(Astro.currentLocale);
 
 // Añadir enlaces cuando sus secciones estén publicadas.
 const navItems = [
@@ -53,12 +53,13 @@ const navItems = [
       </ul>
 
       <!-- Botón CV -->
-      {hasCv && (
+      {cv && (
         <div class="flex items-center gap-5">
           <!-- Botón CV con corte diagonal Y2K -->
           <a
-            href="/cv.pdf"
-            download
+            href={cv}
+            target="_blank" rel="noopener noreferrer"
+            aria-label={t("Ver CV en otra pestaña", "View CV in a new tab")}
             class="cv-chamfer inline-flex h-9 items-center justify-center border border-(--border-color) bg-(--bg-card)/75 px-4 font-mono text-xs font-bold uppercase tracking-[0.14em] text-(--text-main) backdrop-blur-xs transition-all duration-200 hover:border-(--accent-orange) hover:bg-(--accent-orange) hover:text-[#141413] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent-orange)"
           >
             CV
@@ -101,17 +102,18 @@ const navItems = [
         </a>
       ))}
 
-      {hasCv && (
+      {cv && (
         <div>
           <div class="my-2 h-px bg-(--border-color)"></div>
 
           <div class="flex items-center justify-between px-3 pt-1">
             <a
-              href="/cv.pdf"
-              download
+              href={cv}
+              target="_blank" rel="noopener noreferrer"
+              aria-label={t("Ver CV en otra pestaña", "View CV in a new tab")}
               class="cv-chamfer mobile-link inline-flex h-9 items-center justify-center bg-(--accent-orange) px-4 font-mono text-xs font-bold uppercase tracking-[0.14em] text-[#141413]"
             >
-              {t("DESCARGAR CV", "DOWNLOAD CV")}
+              {t("VER CV", "VIEW CV")}
             </a>
           </div>
         </div>

@@ -13,7 +13,7 @@ const links = [
     {links.length > 0 && (
       <div class="flex items-center" role="group" aria-label={t("Redes sociales", "Social links")}>
         {links.map(({ name, href, path }) => (
-          <a class="grid size-11 place-items-center hover:text-(--accent-orange) focus-visible:text-(--accent-orange)" href={href} aria-label={name} title={name}>
+          <a class="grid size-11 place-items-center hover:text-(--accent-orange) focus-visible:text-(--accent-orange)" href={href} target="_blank" rel="noopener noreferrer" aria-label={name} title={name}>
             <svg class="size-[1.2rem]" aria-hidden="true" viewBox="0 0 24 24" fill="currentColor">
               <path d={path} fill-rule="evenodd" />
             </svg>

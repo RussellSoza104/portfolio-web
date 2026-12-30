@@ -71,7 +71,7 @@ const codeRows = Array.from({ length: 26 }, (_, rowIndex) => {
   <!-- 1. CAPA DE FONDO: 26 filas de código con opacidades y resaltados variados -->
   <div
     aria-hidden="true"
-    class="pointer-events-none absolute inset-0 flex select-none flex-col mt-10 justify-between overflow-hidden py-4 font-mono text-xs leading-5.5 sm:text-sm mask-[linear-gradient(to_bottom,transparent_0%,#000_12%,#000_86%,transparent_100%)]"
+    class="code-background pointer-events-none absolute inset-0 flex select-none flex-col mt-10 justify-between overflow-hidden py-4 font-mono text-xs leading-5.5 sm:text-sm mask-[linear-gradient(to_bottom,transparent_0%,#000_12%,#000_86%,transparent_100%)]"
   >
     {codeRows.map((row) => (
       <div class={`h-5.5 overflow-hidden ${row.rowOpacity}`}>
@@ -141,7 +141,7 @@ const codeRows = Array.from({ length: 26 }, (_, rowIndex) => {
       </h1>
 
       <!-- Línea de apoyo -->
-      <p class="mt-7 max-w-[46ch] font-sans text-base leading-[1.6] text-[var(--text-muted)] sm:text-lg">
+      <p class="mt-7 max-w-[27.6em] font-sans text-base leading-[1.6] text-[var(--text-muted)] sm:text-lg">
         {t("Mi trabajo empieza por entender el problema. Tengo ", "I start by understanding the problem. I have ")}<strong>{years} {t("años de experiencia", "years of experience")}</strong>{t(" desarrollando software empresarial, integrando servicios y resolviendo incidentes en producción.", " building enterprise software, integrating services, and resolving production incidents.")}
       </p>
 
@@ -160,7 +160,37 @@ const codeRows = Array.from({ length: 26 }, (_, rowIndex) => {
   </div>
 </section>
 
+<script>
+  const hero = document.getElementById("inicio");
+  if (hero) {
+    let visible = true;
+    function updatePlayback() {
+      hero?.toggleAttribute("data-paused", !visible || document.hidden);
+    }
+
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      updatePlayback();
+    }).observe(hero);
+    document.addEventListener("visibilitychange", updatePlayback);
+    updatePlayback();
+  }
+</script>
+
 <style>
+  #inicio[data-paused] :is(.crt-marquee, .crt-cursor) {
+    animation-play-state: paused;
+    will-change: auto;
+  }
+
+  @media (width < 40rem) {
+    .code-background > div:nth-child(3n) { display: none; }
+  }
+
+  @media (height < 30rem) {
+    .code-background > div:nth-child(even) { display: none; }
+  }
+
   @media (width >= 64rem) and (height >= 40rem) {
     :global(html[lang="en"]) h1 span { display: block; }
   }
@@ -176,7 +206,7 @@ const codeRows = Array.from({ length: 26 }, (_, rowIndex) => {
 
   @media (orientation: landscape) and (height <= 30rem) and (width < 64rem) {
     .hero-content h1 { font-size: clamp(2rem, 5vw, 2.75rem); }
-    .hero-content h1 + p { max-width: 62ch; font-size: 1rem; }
+    .hero-content h1 + p { max-width: 37.2em; font-size: 1rem; }
   }
 
   /* Corte diagonal Y2K en la esquina inferior derecha del botón principal */
@@ -223,6 +253,7 @@ const codeRows = Array.from({ length: 26 }, (_, rowIndex) => {
     .crt-marquee,
     .crt-cursor {
       animation: none;
+      will-change: auto;
     }
   }
 </style>

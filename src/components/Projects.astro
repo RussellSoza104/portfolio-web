@@ -42,7 +42,7 @@ const projects = await Promise.all(entries.map(async (entry) => ({
     )}
     <div class="project-panels grid min-w-0 gap-8">
       {projects.map(({ Content, ...project }) => (
-        <article role="tabpanel" tabindex="0" class="border border-(--accent-orange)/30 bg-(--bg-card) shadow-[8px_8px_0_var(--border-color)]" id={project.id} aria-labelledby={project.id + '-tab'}>
+        <div role="tabpanel" tabindex="0" class="border border-(--accent-orange)/30 bg-(--bg-card) shadow-[8px_8px_0_var(--border-color)]" id={project.id} aria-labelledby={project.id + '-tab'}>
           <div class="flex min-h-[2.6rem] items-center border-b border-(--accent-orange)/25 bg-(--bg-primary) px-4 py-[.35rem] text-[.7rem] wrap-anywhere text-(--text-muted)">{project.slug}.project — russell@{Astro.currentLocale === "en" ? "portfolio" : "portafolio"}</div>
           <div class="grid grid-cols-1 gap-4 p-4 text-sm sm:p-6 [&>div]:min-w-0 [&>div]:wrap-anywhere">
           <div class="mx-auto w-full max-w-72">
@@ -63,7 +63,7 @@ const projects = await Promise.all(entries.map(async (entry) => ({
             <a class="mt-3 inline-flex min-h-11 items-center text-sm text-(--accent-orange) underline underline-offset-[.25em] focus-visible:outline-2 focus-visible:outline-(--accent-orange) focus-visible:outline-offset-[5px]" href={`/${Astro.currentLocale}/proyectos/${encodeURIComponent(project.slug)}/`} aria-label={t("Ver cómo lo desarrollé ", "See how I built ") + project.name}>{t("Ver cómo lo desarrollé →", "See how I built it →")}</a>
           </div>
           </div>
-        </article>
+        </div>
       ))}
     </div>
   </div>

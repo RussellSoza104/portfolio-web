@@ -1,24 +1,28 @@
 ---
 const t = (es: string, en: string) => Astro.currentLocale === "en" ? en : es;
-import { getCollection, render, type CollectionEntry } from 'astro:content';
+import { publishedProjects } from '../../../projectRoutes';
+import { render, type CollectionEntry } from 'astro:content';
 import TerminalFrame from '../../../components/TerminalFrame.astro';
 import Layout from '../../../layouts/Layout.astro';
 import ProjectMonitor from '../../../components/ProjectMonitor.astro';
 
 export async function getStaticPaths() {
-  const projects = await getCollection('projects', ({ data }) => !data.draft);
-  return projects.map((project) => ({ params: { lang: project.data.lang, id: project.id.split('/').pop()! }, props: { project } }));
+  const projects = await publishedProjects();
+  return projects.map(({ project, lang, slug }) => ({
+    params: { lang, id: slug },
+    props: { project, translations: projects.filter(p => p.slug === slug).map(p => p.lang) },
+  }));
 }
 
-interface Props { project: CollectionEntry<'projects'>; }
-const { project } = Astro.props;
+interface Props { project: CollectionEntry<'projects'>; translations: string[]; }
+const { project, translations } = Astro.props;
 const { name, subtitle, technologies, status, summary, screenshot } = project.data;
 const isNeoGrama = Astro.params.id === "neograma";
 const linkClass = "inline-flex min-h-11 items-center text-(--accent-orange) underline underline-offset-[.25em] focus-visible:outline-2 focus-visible:outline-(--accent-orange) focus-visible:outline-offset-[5px]";
 const { Content } = await render(project);
 ---
 
-<Layout title={`${name}${subtitle ? ` – ${subtitle}` : ""} | Russell Soza`} description={summary?.[0] ?? name}>
+<Layout translations={translations} projectName={name} title={`${name}${subtitle ? ` – ${subtitle}` : ""} | Russell Soza`} description={summary?.[0] ?? name}>
   <main class:list={{ neograma: isNeoGrama }} class="relative min-h-dvh px-[clamp(2rem,6vw,6rem)] pt-12 pb-16 sm:py-16 font-sans wrap-anywhere" id="contenido" tabindex="-1">
     <TerminalFrame />
     <div class="relative mx-auto max-w-[40rem] lg:max-w-[76rem]">

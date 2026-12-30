@@ -1,5 +1,6 @@
 ---
-const isEnglish = Astro.currentLocale === "en";
+interface Props { lang?: string; }
+const isEnglish = (Astro.props.lang ?? Astro.currentLocale) === "en";
 ---
 <!-- Fondo decorativo: el contenedor padre debe tener position: relative. -->
 <div class="pointer-events-none absolute inset-0 select-none" aria-hidden="true">
@@ -11,7 +12,7 @@ const isEnglish = Astro.currentLocale === "en";
     <span class="absolute -top-px -right-px h-4 w-4 border-t border-r border-(--accent-orange) opacity-65"></span>
     <span class="absolute -bottom-px -left-px h-4 w-4 border-b border-l border-(--accent-orange) opacity-65"></span>
     <span class="absolute -right-px -bottom-px h-4 w-4 border-r border-b border-(--accent-orange) opacity-65"></span>
-    <span class="absolute top-3 left-3">russell@{Astro.currentLocale === "en" ? "portfolio" : "portafolio"}: ~</span>
+    <span class="absolute top-3 left-3">russell@{isEnglish ? "portfolio" : "portafolio"}: ~</span>
     <span class="absolute right-3 bottom-3 flex items-center gap-2">[{isEnglish ? "session active" : "sesión activa"}]</span>
   </div>
 </div>

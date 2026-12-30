@@ -3,42 +3,66 @@ const t = (es: string, en: string) => Astro.currentLocale === "en" ? en : es;
 import Prompt from './Prompt.astro';
 import TerminalFrame from './TerminalFrame.astro';
 
-const technologies = [
-  { area: 'Backend', tools: 'C# · .NET · SQL Server · WCF' },
-  { area: 'Web', tools: 'React · Next.js · TypeScript · Tailwind CSS' },
-  { area: t("Móvil", "Mobile"), tools: 'Flutter' },
+const profile = [
+  t("Soy ingeniero en Computación por la Universidad Nacional de Ingeniería de Nicaragua. Me enamoré de la informática por la libertad de crear, experimentar y convertir ideas en software.", "I hold a degree in Computer Engineering from the Universidad Nacional de Ingeniería in Nicaragua. I fell in love with computing because it gave me the freedom to create, experiment, and turn ideas into software."),
+  t("Una de las cosas que más disfruto de mi profesión es enfrentarme a problemas que todavía no sé resolver. Me gusta investigar, hacer preguntas y entender cómo encajan las distintas partes de un sistema.", "One of my favorite parts of the job is taking on problems I don’t yet know how to solve. I enjoy digging into the details, asking questions, and figuring out how the pieces of a system fit together."),
+  t("Trabajar con personas de distintas áreas me ha enseñado a escuchar, explicar decisiones técnicas y compartir lo que aprendo con mis compañeros. Quiero seguir creciendo en arquitectura y seguridad de software, asumir mayores responsabilidades técnicas y, con el tiempo, liderar equipos de desarrollo.", "Working with people across different teams has taught me to listen, explain technical decisions, and share what I learn with my colleagues. I want to deepen my knowledge of software architecture and security, take on greater technical responsibility, and eventually lead development teams."),
+];
+
+const sections = [
+  {
+    command: t("cat tecnologias.txt", "cat technologies.txt"),
+    title: t("Tecnologías", "Technologies"),
+    rows: [
+      { label: "Backend", value: "C# · .NET · REST · SOAP · Dapper" },
+      { label: "Frontend", value: "React · Next.js · TypeScript · JavaScript" },
+      { label: t("Datos", "Data"), value: "SQL Server · PostgreSQL" },
+      { label: "Azure", value: "Service Bus · Application Insights · Entra ID" },
+      { label: t("Herramientas", "Tools"), value: "Azure DevOps · SoapUI" },
+    ],
+  },
+  {
+    command: t("cat idiomas.txt", "cat languages.txt"),
+    title: t("Idiomas", "Languages"),
+    rows: [
+      { label: t("Español", "Spanish"), value: t("Nativo", "Native") },
+      { label: t("Inglés", "English"), value: t("Intermedio · 5 años de formación", "Intermediate · 5 years of study") },
+    ],
+  },
 ];
 ---
 
-<section id="sobre-mi" aria-labelledby="sobre-mi-title" class="terminal-section relative flex h-(--section-height) min-h-0 [overflow-anchor:none] w-full flex-col justify-center overflow-hidden border-b border-(--border-color) bg-(--bg-primary) py-16 font-sans text-[clamp(0.85rem,1.3vw,1rem)] leading-[1.7] isolate"
+<section id="sobre-mi" aria-labelledby="sobre-mi-title" class="terminal-section relative flex min-h-(--section-height) [overflow-anchor:none] w-full flex-col justify-center overflow-hidden border-b border-(--border-color) bg-(--bg-primary) py-16 md:max-lg:py-13 font-mono text-[clamp(0.875rem,1.15vw,0.9375rem)] leading-[1.6] sm:leading-[1.65] isolate"
 >
   <h2 id="sobre-mi-title" class="sr-only">{t("Sobre mí", "About me")}</h2>
   <TerminalFrame />
 
-  <div class="terminal-viewport min-h-0 max-h-[calc(var(--section-height)-8rem)] overflow-auto pb-3 relative z-1 mx-auto w-full max-w-3xl px-6 sm:px-8" data-terminal-root>
-    <Prompt cmd={t("cat sobre_mi.txt", "cat about_me.txt")} />
+  <div class="terminal-viewport pb-3 relative z-1 mx-auto w-full grid max-w-3xl md:max-lg:max-w-[46rem] grid-cols-1 gap-6 sm:gap-9 px-8 sm:px-12 lg:max-w-[82rem] lg:grid-cols-[1.04fr_0.96fr] lg:gap-[6vw] lg:px-[5vw] xl:px-16 xl:gap-20" data-terminal-root>
+    <div class="min-w-0">
+      <Prompt cmd={t("cat sobre_mi.txt", "cat about_me.txt")} />
 
-    <div class="mt-4 flex flex-col gap-5 text-(--text-main) wrap-anywhere" data-terminal-output>
-      <p class="m-0">
-        {t("Me gusta entender cómo encaja un cambio en el resto de una aplicación. Cuando un equipo necesita un dato nuevo, empiezo por entender para qué lo va a usar. Después reviso de dónde obtenerlo, qué servicios deben cambiar y cómo presentarlo en pantalla.", "I work on systems that help evaluate credit applications in Central America. I’m interested in both the logic that processes the data and the interface people use to explore it.")}
-      </p>
-      <p class="m-0">
-        {t("Busco oportunidades internacionales como ingeniero full stack. Quiero crecer hacia la arquitectura de software y el liderazgo técnico, participar en las decisiones de diseño y ayudar a otros desarrolladores a llevarlas a la práctica.", "I’m looking for international opportunities as a full-stack developer. My goal is to grow into technical leadership and software architecture.")}
-      </p>
-      <p class="m-0"><span class="font-mono text-(--accent-orange)">{t("Inglés:", "English:")}</span> {t("nivel intermedio.", "intermediate · 5 years of study.")}</p>
+      <div class="bio relative isolate mt-3 flex flex-col gap-4 sm:mt-4 sm:gap-5 md:max-lg:text-[.9375rem] lg:text-base leading-[1.75] tracking-[-0.02em] text-(--text-main) wrap-anywhere" data-terminal-output>
+        {profile.map((paragraph) => <p class="m-0">{paragraph}</p>)}
+      </div>
     </div>
 
-    <Prompt cmd={t("cat tecnologias.txt", "cat technologies.txt")} />
-    <dl class="font-mono mt-4 grid gap-3.5" aria-label={t("Tecnologías", "Technologies")} data-terminal-output>
-      {technologies.map(({ area, tools }) => (
-        <div class="grid gap-1 sm:grid-cols-[7rem_minmax(0,1fr)] sm:gap-4">
-          <dt class="text-(--accent-orange)">{area.toLowerCase()}:</dt>
-          <dd class="m-0 min-w-0 text-(--text-main) wrap-anywhere">{tools}</dd>
-        </div>
+    <div class="min-w-0 md:max-lg:border-t md:max-lg:border-(--border-color) md:max-lg:pt-6">
+      {sections.map(({ command, title, rows }) => (
+        <>
+          <Prompt cmd={command} />
+          <dl class="mt-3 grid gap-2.5 sm:mt-4 sm:gap-3 text-sm leading-[1.6] sm:leading-[1.65]" aria-label={title} data-terminal-output>
+            {rows.map(({ label, value }) => (
+              <div class="flex flex-wrap gap-x-2 sm:grid sm:grid-cols-[13ch_minmax(0,1fr)] sm:gap-4 md:max-lg:grid-cols-[14ch_minmax(0,1fr)]">
+                <dt class="text-(--accent-orange)">{label.toLowerCase()}:</dt>
+                <dd class="m-0 min-w-0 text-(--text-main) wrap-anywhere">{value}</dd>
+              </div>
+            ))}
+          </dl>
+        </>
       ))}
-    </dl>
 
-    <Prompt cursor />
+      <Prompt cursor />
+    </div>
   </div>
 </section>
 
@@ -47,3 +71,17 @@ const technologies = [
 
   initTerminal(document.querySelector<HTMLElement>("#sobre-mi [data-terminal-root]"));
 </script>
+
+<style>
+  /* Suavizar el fondo CRT solo detrás de la biografía. */
+  .bio::before {
+    content: "";
+    position: absolute;
+    inset: -0.5rem;
+    z-index: -1;
+    pointer-events: none;
+    background: var(--bg-primary);
+    opacity: 0.35;
+    filter: blur(0.6rem);
+  }
+</style>

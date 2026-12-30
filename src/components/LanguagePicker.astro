@@ -10,6 +10,7 @@ const label = current.locale === 'en' ? 'Change language' : 'Cambiar idioma';
 <details class="group relative z-5 text-(--text-main)" id="language-picker">
   <summary class="flex min-h-[44px] cursor-pointer items-center justify-center gap-[.6rem] focus-visible:outline-2 focus-visible:outline-(--accent-orange) focus-visible:outline-offset-2 border border-[color-mix(in_srgb,var(--text-muted)_38%,var(--bg-card))] bg-(--bg-card) list-none rounded-3xl px-[.8rem] hover:border-(--accent-orange) group-open:border-(--accent-orange) [&::-webkit-details-marker]:hidden" aria-label={label + ' · ' + current.name} title={label}>
     <img class="block h-auto w-[26px]" src={current.flag} alt="" width="26" height="20" />
+    <span class="text-xs font-bold tracking-wider" aria-hidden="true">{current.locale.toUpperCase()}</span>
     <span class="size-[.45rem] -translate-y-[2px] rotate-45 border-r-[1.5px] border-b-[1.5px] border-(--text-muted) group-open:translate-y-[2px] group-open:rotate-225" aria-hidden="true"></span>
   </summary>
   <ul class="border border-[color-mix(in_srgb,var(--text-muted)_38%,var(--bg-card))] bg-(--bg-card) absolute top-[calc(100%+.4rem)] right-0 w-max rounded-2xl p-[.3rem] shadow-[0_6px_20px_#0004]">
@@ -19,6 +20,7 @@ const label = current.locale === 'en' ? 'Change language' : 'Cambiar idioma';
           hreflang={locale} aria-label={name} lang={locale} title={name}
           aria-current={current.locale === locale ? 'true' : undefined}>
           <img class="block h-auto w-[26px]" src={flag} alt="" width="26" height="20" />
+          <span class="flex-1 text-sm">{name}</span>
           <span class="w-[1ch] text-(--accent-orange)" aria-hidden="true">{current.locale === locale && '✓'}</span>
         </a>
       </li>
@@ -43,7 +45,9 @@ const label = current.locale === 'en' ? 'Change language' : 'Cambiar idioma';
     });
     picker.querySelectorAll('a').forEach(link => {
       link.search = location.search;
-      link.hash = location.hash;
+      const syncHash = () => { link.hash = location.hash; };
+      syncHash();
+      window.addEventListener('hashchange', syncHash);
       link.addEventListener('click', () => {
         try { localStorage.setItem('portfolio-language', link.hreflang); } catch {}
       });

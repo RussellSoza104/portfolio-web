@@ -1,32 +1,39 @@
 ---
 lang: en
 name: NeoGrama
-backend: .NET / PostgreSQL
-platform: Web / Mobile
+subtitle: Tracking the progress of labor
+technologies: React · TypeScript · .NET · PostgreSQL
+status: Personal project in local testing
 screenshot: /images/neograma.webp
 order: 1
 summary:
-  - A web application for digitally recording and monitoring labor, based on the partograph used by Nicaragua’s Ministry of Health.
-  - It helps healthcare staff record and visualize how labor progresses.
+  - I built a web application that digitizes the partograph, a chart healthcare professionals use to track the progress of labor. The application plots measurements and exports the chart as a PDF that preserves the layout of the original paper form.
 ---
 
-## $ cat description.txt
+## How NeoGrama started
 
-A digital partograph for tracking labor using the format established by Nicaragua’s Ministry of Health.
+The idea for NeoGrama came from a doctor who described the challenges of filling out a partograph by hand. To draw the alert curve, he had to add up time intervals and plot each point precisely on a grid.
 
-NeoGrama began as my university thesis at Hospital Escuela Regional Santiago de Jinotepe. I rewrote the system from scratch to improve its architecture and apply what I learned at Grupo Monge.
+We developed the first version as part of a group thesis at Hospital Escuela Regional Santiago de Jinotepe. I wrote the code for the applications and the section of the thesis explaining how the partograph works.
 
-## $ cat challenges.txt
+## Defining the requirements
 
-- **Data visualization.** I combined measurements taken at different times with alert curves in an interactive Recharts chart.
-- **PDF generation.** I used SkiaSharp on the server to reproduce the partograph chart and its symbols.
-- **Access control.** I separated collaboration permissions from transfers of custody so staff can share records while keeping the same person responsible.
+I studied guidelines from Nicaragua’s Ministry of Health, spoke with healthcare professionals, and reviewed partographs from **more than 100 medical records**. The guidelines helped me define what the application needed to display. The records showed me how staff used the form in practice.
 
-## $ cat technologies.txt
+## Reproducing the chart in a PDF
 
-<dl>
-  <dt>Frontend</dt><dd>React 19 · TypeScript · Tailwind CSS</dd>
-  <dt>Backend</dt><dd>C# · .NET 10 · EF Core</dd>
-  <dt>Database</dt><dd>PostgreSQL</dd>
-  <dt>Infrastructure</dt><dd>Docker · Firebase</dd>
-</dl>
+I used Recharts to display measurements and reference curves on screen. In the PDF, each point had to line up with the grid on the original form. Even a small shift could place a measurement at the wrong time.
+
+I used an image of the form as the background and drew the chart over it with SkiaSharp. The most time-consuming part was measuring the grid and mapping each timestamp and value to an exact position on the page.
+
+## The current version
+
+I rebuilt NeoGrama as a personal project without reusing the thesis code. I redesigned the interface with React and TypeScript and reorganized the .NET backend.
+
+## Application design
+
+I structured the backend as a monolith and applied hexagonal architecture principles to keep business rules separate from PostgreSQL data access and external service integrations.
+
+I separated permission to collaborate on a record from responsibility for it. Users can grant a colleague access while remaining responsible for the record. Each organization decides whether its users can share records externally.
+
+**Status** · Internal testing in a local environment

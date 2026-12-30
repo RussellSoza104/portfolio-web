@@ -24,9 +24,7 @@ Soy ingeniero en Computación por la Universidad Nacional de Ingeniería de Nica
 
 Una de las cosas que más disfruto de mi profesión es enfrentarme a problemas que todavía no sé resolver. Me gusta investigar, hacer preguntas y entender cómo encajan las distintas partes de un sistema.
 
-Trabajar con personas de distintas áreas me ha enseñado a escuchar, explicar decisiones técnicas y compartir lo que aprendo con mis compañeros.
-
-Quiero seguir creciendo en arquitectura y seguridad de software, asumir mayores responsabilidades técnicas y, con el tiempo, liderar equipos de desarrollo.
+Trabajar con personas de distintas áreas me ha enseñado a escuchar, explicar decisiones técnicas y compartir lo que aprendo con mis compañeros. Quiero seguir creciendo en arquitectura y seguridad de software, asumir mayores responsabilidades técnicas y, con el tiempo, liderar equipos de desarrollo.
 
 `> cat tecnologias.txt`
 
@@ -35,12 +33,11 @@ Quiero seguir creciendo en arquitectura y seguridad de software, asumir mayores 
 - **Datos** · SQL Server · PostgreSQL
 - **Azure** · Service Bus · Application Insights · Entra ID
 - **Herramientas** · Azure DevOps · SoapUI
-- **Aprendiendo** · Astro · Codex · Agentes de IA
 
 `> cat idiomas.txt`
 
 - **Español** · Nativo
-- **Inglés** · Intermedio · 5 años de formación en Keiser
+- **Inglés** · Intermedio · 5 años de formación
 
 ### Experiencia
 
@@ -118,20 +115,15 @@ Separé los permisos de colaboración de la responsabilidad sobre cada registro.
 
 `> cat contacto.txt`
 
-#### Hablemos
+**# ¿Tienes una propuesta? Hablemos.**
 
-Estoy buscando nuevas oportunidades donde pueda aportar mi experiencia como ingeniero de software y seguir creciendo profesionalmente.
-
-Si tienes una vacante o un proyecto en mente, me gustaría conocer tu propuesta.
-
-`> cat disponibilidad.txt`
-
+- **Estado** · Buscando oportunidades
 - **Ubicación** · Nicaragua (UTC−6)
 - **Modalidad** · Remoto e híbrido
 - **Alcance** · Nacional e internacional
-- **Colaboración** · Empleo y proyectos freelance
+- **Contrato** · Empleo · Freelance
 
-`> cat enlaces.txt`
+`> ls enlaces/`
 
 [russell.soza.dev@gmail.com](mailto:russell.soza.dev@gmail.com) · Copiar correo  
 LinkedIn · Descargar CV · GitHub · WhatsApp · Teléfono · Instagram
@@ -178,9 +170,7 @@ I hold a degree in Computer Engineering from the Universidad Nacional de Ingenie
 
 One of my favorite parts of the job is taking on problems I don’t yet know how to solve. I enjoy digging into the details, asking questions, and figuring out how the pieces of a system fit together.
 
-Working with people across different teams has taught me to listen, explain technical decisions, and share what I learn with my colleagues.
-
-I want to deepen my knowledge of software architecture and security, take on greater technical responsibility, and eventually lead development teams.
+Working with people across different teams has taught me to listen, explain technical decisions, and share what I learn with my colleagues. I want to deepen my knowledge of software architecture and security, take on greater technical responsibility, and eventually lead development teams.
 
 `> cat technologies.txt`
 
@@ -189,12 +179,11 @@ I want to deepen my knowledge of software architecture and security, take on gre
 - **Data** · SQL Server · PostgreSQL
 - **Azure** · Service Bus · Application Insights · Entra ID
 - **Tools** · Azure DevOps · SoapUI
-- **Currently learning** · Astro · Codex · AI agents
 
 `> cat languages.txt`
 
 - **Spanish** · Native
-- **English** · Intermediate · 5 years of study at Keiser
+- **English** · Intermediate · 5 years of study
 
 ### Experience
 
@@ -272,20 +261,15 @@ I separated permission to collaborate on a record from responsibility for it. Us
 
 `> cat contact.txt`
 
-#### Let’s talk
+**# Have an opportunity in mind? Let’s talk.**
 
-I’m looking for opportunities to put my software engineering experience to work and keep growing professionally.
-
-If you’re hiring or have a project in mind, I’d love to hear about it.
-
-`> cat availability.txt`
-
+- **Status** · Open to opportunities
 - **Location** · Nicaragua (UTC−6)
-- **Work arrangements** · Remote and hybrid
-- **Opportunities** · In Nicaragua and abroad
-- **Engagements** · Employment and freelance projects
+- **Work mode** · Remote and hybrid
+- **Scope** · In Nicaragua and abroad
+- **Work type** · Employment · Freelance
 
-`> cat links.txt`
+`> ls links/`
 
 [russell.soza.dev@gmail.com](mailto:russell.soza.dev@gmail.com) · Copy email address  
 LinkedIn · Download CV · GitHub · WhatsApp · Phone · Instagram
@@ -315,7 +299,7 @@ LinkedIn · Download CV · GitHub · WhatsApp · Phone · Instagram
 Estas indicaciones son internas. Los títulos de página, las etiquetas de estado del formulario y los nombres de los bloques sirven de guía editorial.
 
 - **Inicio** · Destacar «software» o «Software» en naranja. Mantener el saludo de terminal y el salto natural del título. Enlazar el botón a `#sobre-mi` en ambos idiomas. Calcular años completos desde octubre de 2023, incluyendo la pasantía.
-- **Perfil** · Reservar las tecnologías para Sobre mí. Git queda pendiente de confirmación. Conservar 2024 como inicio del puesto actual sin inferir un mes exacto.
+- **Perfil** · En escritorio, colocar la biografía a la izquierda y Tecnologías e Idiomas a la derecha dentro de la misma terminal. En pantallas estrechas, apilar los bloques. Usar tipografía monoespaciada y alinear cada idioma en su propia fila con las etiquetas de Tecnologías. Evitar el desplazamiento interno. Reservar las tecnologías para Sobre mí. Git queda pendiente de confirmación. Conservar 2024 como inicio del puesto actual sin inferir un mes exacto.
 - **Lectura** · Mantener el estilo CRT, con acceso inmediato a la información esencial. Revisar el desplazamiento en móvil y ofrecer una presentación sin animación cuando el visitante prefiera reducir el movimiento.
 - **NeoGrama** · Mostrar la tarjeta en la página principal y el caso completo en su propia página. Mantener privados el código y el entorno de prueba. Usar capturas con datos ficticios, sin identificadores reales. Priorizar una comparación de la gráfica web y el PDF.
 - **Contacto** · Una terminal de dos columnas. A la izquierda, disponibilidad, correo y enlaces. A la derecha, ventana de correo con barra de título y botón de cierre. El comando abre o reabre el formulario. Apilar ambas columnas en móvil. Mantener visible el correo incluso con la ventana cerrada.

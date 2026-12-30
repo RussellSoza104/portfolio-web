@@ -1,5 +1,9 @@
 ---
 const t = (es: string, en: string) => Astro.currentLocale === "en" ? en : es;
+// Años completos desde el inicio de la pasantía en octubre de 2023.
+const today = new Date();
+const years = today.getFullYear() - 2023 - (today.getMonth() < 9 ? 1 : 0);
+
 const snippets = [
   // --- Backend & Arquitectura ---
   'app.MapGet("/api/tracks/{id}/stream", async (Guid id, TrackService svc) => await svc.StreamAsync(id));',
@@ -100,7 +104,7 @@ const codeRows = Array.from({ length: 26 }, (_, rowIndex) => {
 
   <div
     aria-hidden="true"
-    class="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,var(--bg-primary)_0%,var(--bg-primary)_36%,color-mix(in_srgb,var(--bg-primary)_88%,transparent)_54%,color-mix(in_srgb,var(--bg-primary)_18%,transparent)_100%)]"
+    class="pointer-events-none absolute inset-0 max-sm:bg-(--bg-primary)/40 bg-[linear-gradient(to_right,var(--bg-primary)_0%,var(--bg-primary)_36%,color-mix(in_srgb,var(--bg-primary)_88%,transparent)_54%,color-mix(in_srgb,var(--bg-primary)_18%,transparent)_100%)]"
   ></div>
 
   <div
@@ -119,7 +123,7 @@ const codeRows = Array.from({ length: 26 }, (_, rowIndex) => {
   </div>
 
   <!-- 5. CONTENIDO PRINCIPAL (limpio, sin recuadro encima) -->
- <div class="hero-content relative z-20 my-auto mx-auto w-full max-w-360 px-6 pt-28 pb-12 sm:px-8 sm:pt-36 sm:pb-16 lg:px-10">
+ <div class="hero-content relative z-20 my-auto mx-auto w-full max-w-360 px-6 pt-28 pb-[calc(3rem+9dvh)] sm:px-8 sm:pt-36 sm:pb-16 lg:px-10">
     <div class="w-full max-w-2xl">
       <!-- Prompt estilo terminal -->
       <p class="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.18em] text-(--accent-orange) sm:text-sm">
@@ -132,23 +136,22 @@ const codeRows = Array.from({ length: 26 }, (_, rowIndex) => {
       </p>
 
       <!-- Titular principal -->
-      <h1 class="mt-6 font-display text-[clamp(2.4rem,5vw+0.8rem,4.5rem)] font-bold leading-[1.05] tracking-[-0.03em] text-(--text-main)">
-        {t("Ingeniero de software", "Software engineer specializing in")}
-        <span class="text-shadow-[0_0_24px_color-mix(in_srgb,var(--accent-orange)_45%,transparent)] text-(--accent-orange)"> {t("full stack", "enterprise and financial systems.")}</span>
+      <h1 class="mt-6 font-display max-sm:text-balance text-[clamp(2.4rem,5vw+0.8rem,4.5rem)] font-bold leading-[1.05] tracking-[-0.03em] text-(--text-main)">
+        {t("Ingeniero de ", "")}<span class="text-shadow-[0_0_24px_color-mix(in_srgb,var(--accent-orange)_45%,transparent)] text-(--accent-orange)">{t("software", "Software")}</span>{t("", " Engineer")}
       </h1>
 
       <!-- Línea de apoyo -->
       <p class="mt-7 max-w-[46ch] font-sans text-base leading-[1.6] text-[var(--text-muted)] sm:text-lg">
-        {t("Desarrollo aplicaciones con .NET, React y TypeScript. Conecto servicios y construyo las pantallas donde las personas consultan y utilizan esa información.", "I build solutions with .NET, React and TypeScript, from backend architecture to the user experience.")}
+        {t("Mi trabajo empieza por entender el problema. Tengo ", "I start by understanding the problem. I have ")}<strong>{years} {t("años de experiencia", "years of experience")}</strong>{t(" desarrollando software empresarial, integrando servicios y resolviendo incidentes en producción.", " building enterprise software, integrating services, and resolving production incidents.")}
       </p>
 
       <!-- Botones estilo Y2K -->
       <div class="mt-10 flex flex-wrap items-center gap-4">
         <a
           href="#sobre-mi"
-          class="btn-y2k-chamfer inline-flex h-12 items-center justify-center bg-[var(--accent-orange)] px-7 font-mono text-xs font-bold uppercase tracking-[0.14em] text-[#141413] transition-all duration-200 hover:brightness-110 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-orange)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-primary)] sm:text-[13px]"
+          class="btn-y2k-chamfer inline-flex h-12 items-center justify-center bg-[var(--accent-orange)] px-7 font-mono text-xs font-bold uppercase tracking-[0.14em] text-[#141413] transition-all duration-200 hover:brightness-110 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-[-6px] focus-visible:outline-(--bg-primary) sm:text-[13px]"
         >
-          {t("Conoce mi perfil", "ABOUT ME")}
+          {t("Conoce mi perfil", "Get to know me")}
         </a>
 
 
@@ -158,6 +161,24 @@ const codeRows = Array.from({ length: 26 }, (_, rowIndex) => {
 </section>
 
 <style>
+  @media (width >= 64rem) and (height >= 40rem) {
+    :global(html[lang="en"]) h1 span { display: block; }
+  }
+
+  @media (height <= 38rem) and (width < 64rem) {
+    .hero-content {
+      padding-top: calc(var(--header-height) + 1rem);
+      padding-bottom: 2rem;
+    }
+    .hero-content h1, .hero-content h1 + p { margin-top: .75rem; }
+    .hero-content h1 + p + div { margin-top: 1.25rem; }
+  }
+
+  @media (orientation: landscape) and (height <= 30rem) and (width < 64rem) {
+    .hero-content h1 { font-size: clamp(2rem, 5vw, 2.75rem); }
+    .hero-content h1 + p { max-width: 62ch; font-size: 1rem; }
+  }
+
   /* Corte diagonal Y2K en la esquina inferior derecha del botón principal */
   .btn-y2k-chamfer {
     clip-path: polygon(

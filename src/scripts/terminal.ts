@@ -3,6 +3,7 @@ export function initTerminal(terminal: HTMLElement | null, onReveal?: () => void
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   if (terminal && !reducedMotion.matches) {
+    const mobile = window.matchMedia("(max-width: 39.999rem)");
     const prompts = Array.from(terminal.querySelectorAll<HTMLElement>("[data-terminal-prompt]"));
     const outputs = Array.from(terminal.querySelectorAll<HTMLElement>("[data-terminal-output]"));
     const commands = Array.from(terminal.querySelectorAll<HTMLElement>("[data-terminal-command]"));
@@ -62,31 +63,37 @@ export function initTerminal(terminal: HTMLElement | null, onReveal?: () => void
         for (let index = 0; index < commands.length; index++) {
           prompts[index].style.opacity = "1";
           commands[index].dataset.typing = "active";
-          await pause(180);
+          const compact = mobile.matches;
+          await pause(compact ? 50 : 180);
           for (const character of texts[index]) {
-            await pause(45);
+            await pause(compact ? 20 : 45);
             animatedTexts[index].textContent += character;
           }
-          await pause(220);
+          await pause(compact ? 60 : 220);
           commands[index].dataset.typing = "done";
           outputs[index].style.opacity = "1";
           onReveal?.();
-          await pause(450);
+          await pause(compact ? 100 : 450);
         }
       } finally {
         showAll();
       }
     }
 
-    // Observar el primer comando funciona también cuando la sección supera el alto de pantalla.
+    // Si el lector pasa el primer comando o entra desde abajo, revelar todo.
     const observer = new IntersectionObserver((entries) => {
-      if (!started && entries.some((entry) => entry.isIntersecting)) {
+      const first = prompts[0].getBoundingClientRect();
+      if (mobile.matches && first.bottom <= 0 && terminal.getBoundingClientRect().bottom > 0) {
+        showAll();
+        return;
+      }
+      if (!started && entries.some(entry => entry.target === prompts[0] && entry.isIntersecting)) {
         started = true;
-        observer.disconnect();
         void play().catch(() => { /* La cancelación muestra el contenido completo. */ });
       }
     }, { rootMargin: "0px 0px -15% 0px" });
     observer.observe(prompts[0]);
+    observer.observe(terminal);
     reducedMotion.addEventListener("change", onMotionChange);
   }
 }

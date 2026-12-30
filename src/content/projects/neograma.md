@@ -1,23 +1,39 @@
 ---
+lang: es
 name: NeoGrama
 subtitle: Seguimiento del trabajo de parto
-backend: .NET / PostgreSQL
-platform: Web
+technologies: React · TypeScript · .NET · PostgreSQL
+status: Proyecto personal en pruebas locales
 screenshot: /images/neograma.webp
 order: 1
-draft: false
 summary:
-  - Analicé cómo se llena en papel el partograma, el registro que usa el personal sanitario para seguir la evolución del trabajo de parto. A partir de ese proceso desarrollé una aplicación web.
+  - Desarrollé una aplicación web que digitaliza el partograma, un registro que utiliza el personal sanitario para seguir la evolución del trabajo de parto. La aplicación genera gráficas y permite exportarlas en PDF conservando el formato original.
 ---
 
-**NeoGrama nació como mi tesis universitaria en el Hospital Escuela Regional Santiago de Jinotepe.** Estudié el formato en papel del Ministerio de Salud de Nicaragua para entender qué mediciones se anotan, cómo se ubican en la gráfica según la hora y qué símbolos se utilizan. Ese análisis guio el diseño del registro digital y de la versión en PDF. Más adelante reescribí la aplicación para incorporar lo que había aprendido en Grupo Monge.
+## El origen de NeoGrama
 
-## Cómo funciona
+La idea de NeoGrama surgió cuando un médico me explicó las dificultades de completar el partograma a mano. Para trazar la curva de alerta, debía sumar intervalos de tiempo y ubicar cada punto con precisión en la cuadrícula.
 
-- **Seguimiento en una gráfica.** Reuní en una misma vista las mediciones tomadas a distintas horas y las curvas de referencia del partograma. Así, el personal sanitario puede consultar cómo evolucionan las mediciones a lo largo del tiempo.
-- **Registro en PDF.** Desarrollé la generación de un documento que conserva la gráfica y los símbolos del partograma para poder consultarlo fuera de la aplicación.
-- **Colaboración entre usuarios.** Una persona puede dar acceso a un registro para que otra colabore y seguir siendo responsable de él. Transferir esa responsabilidad requiere una acción aparte.
+Desarrollamos la primera versión como parte de una tesis grupal en el Hospital Escuela Regional Santiago de Jinotepe. Me encargué de programar las aplicaciones y de explicar el funcionamiento del partograma en el marco teórico.
 
-## Cómo lo desarrollé
+## Cómo definí los requisitos
 
-Construí la interfaz con React y TypeScript, desarrollé los servicios en C# y .NET y utilicé PostgreSQL para almacenar los registros. Para la gráfica interactiva usé Recharts y para reproducirla en el PDF, SkiaSharp.
+Estudié la normativa del Ministerio de Salud de Nicaragua, consulté a profesionales de la salud y revisé los partogramas de **más de 100 expedientes**. La normativa me sirvió de guía para definir qué debía representar la aplicación. Los registros me ayudaron a entender cómo se usaba el formulario en la práctica.
+
+## El reto de reproducir la gráfica en PDF
+
+En pantalla usé Recharts para mostrar las mediciones y las curvas de referencia. En el PDF, cada punto debía coincidir con una casilla del formulario original. Un pequeño desplazamiento podía situar una medición en la hora equivocada.
+
+Usé una imagen del formulario como fondo y dibujé la gráfica sobre ella con SkiaSharp. La parte más laboriosa fue medir la cuadrícula y traducir cada hora y cada valor a una posición exacta en la página.
+
+## La versión actual
+
+Reescribí NeoGrama como proyecto personal, sin reutilizar el código de la tesis. Rediseñé la interfaz con React y TypeScript y reorganicé el backend en .NET.
+
+## Organización de la aplicación
+
+Organicé el backend como un monolito y apliqué principios de arquitectura hexagonal para separar las reglas de negocio del acceso a PostgreSQL y de las integraciones con servicios externos.
+
+Separé los permisos de colaboración de la responsabilidad sobre cada registro. Así, una persona puede dar acceso a un compañero y seguir a cargo del registro. Cada organización decide si permite compartir registros con usuarios externos.
+
+**Estado** · En pruebas locales internas

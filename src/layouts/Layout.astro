@@ -5,9 +5,14 @@ import Footer from "../components/Footer.astro";
 
 interface Props { title?: string; description?: string; }
 const {
-  title = t("Russell Soza | Ingeniero de desarrollo full stack", "Russell Soza | Full-stack software engineer"),
-  description = t("Ingeniero de desarrollo en Grupo Monge con 3 años de experiencia en sistemas de crédito e integraciones con burós en Centroamérica. .NET, Next.js y Flutter.", "Software engineer at Grupo Monge with 3 years of experience in credit systems and credit bureau integrations across Central America. .NET, Next.js and Flutter."),
+  title = t("Russell Soza | Ingeniero de software", "Russell Soza | Software Engineer"),
+  description = t(
+    "Soy Russell Soza, ingeniero de software en Nicaragua. Desarrollo aplicaciones empresariales con .NET, integro servicios y resuelvo incidentes en producción.",
+    "I’m Russell Soza, a software engineer based in Nicaragua. I build enterprise applications with .NET, integrate services and resolve production incidents."
+  ),
 } = Astro.props;
+const canonical = Astro.site && new URL(Astro.url.pathname, Astro.site);
+const alternate = (lang: string) => new URL(Astro.url.pathname.replace(/^\/(es|en)\//, '/' + lang + '/'), Astro.site);
 ---
 <!doctype html>
 <html class="min-h-screen bg-(--bg-primary) text-(--text-main) motion-safe:scroll-smooth" lang={Astro.currentLocale}>
@@ -19,6 +24,16 @@ const {
 		<meta name="generator" content={Astro.generator} />
 		<title>{title}</title>
         <meta name="description" content={description} />
+        {canonical && (
+          <>
+            <link rel="canonical" href={canonical} />
+            <link rel="alternate" hreflang="es" href={alternate("es")} />
+            <link rel="alternate" hreflang="en" href={alternate("en")} />
+            <meta property="og:url" content={canonical.href} />
+          </>
+        )}
+        <meta property="og:site_name" content="Russell Soza" />
+        <meta property="og:locale:alternate" content={t("en_US", "es_NI")} />
         <meta property="og:type" content="website" />
         <meta property="og:locale" content={t("es_NI", "en_US")} />
         <meta property="og:title" content={title} />

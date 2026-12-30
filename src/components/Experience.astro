@@ -2,20 +2,173 @@
 const t = (es: string, en: string) => Astro.currentLocale === "en" ? en : es;
 import Prompt from './Prompt.astro';
 import TerminalFrame from './TerminalFrame.astro';
+
+import { getCollection, render } from 'astro:content';
+
+const entries = await getCollection('experience', ({ data }) => !data.draft && data.lang === Astro.currentLocale);
+entries.sort((a, b) => a.data.order - b.data.order || a.id.localeCompare(b.id));
+const jobs = await Promise.all(entries.map(async entry => ({
+  ...entry.data,
+  Content: (await render(entry)).Content,
+})));
+const number = (i: number) => String(i + 1).padStart(2, '0');
 ---
 
-<section id="experiencia" aria-label={t("Experiencia laboral", "Work experience")} class="terminal-section relative isolate flex h-(--section-height) min-h-0 [overflow-anchor:none] flex-col justify-center overflow-hidden border-b border-(--border-color) bg-(--bg-primary) py-16 font-sans">
+<section id="experiencia" aria-labelledby="experience-title" class="terminal-section relative isolate flex min-h-(--section-height) flex-col justify-center overflow-hidden border-b border-(--border-color) bg-(--bg-primary) py-16 font-mono text-sm leading-relaxed text-(--text-main)">
   <TerminalFrame />
-  <div class="terminal-viewport min-h-0 max-h-[calc(var(--section-height)-8rem)] overflow-auto pb-3 relative z-1 mx-auto w-full max-w-3xl px-6 leading-relaxed text-(--text-main) sm:px-8">
-    <Prompt cmd={t("cat experiencia.txt", "cat experience.txt")} />
-    <h2 class="mt-6 text-2xl font-bold">{t("Ingeniero de desarrollo", "Software engineer")}</h2>
-    <p class="mt-2 font-mono text-(--accent-orange)">{t("Grupo Monge · 3 años · Puesto actual", "Grupo Monge · 3 years · Current role")}</p>
-    <ul class="mt-6 grid list-disc gap-4 pl-5 marker:text-(--accent-orange)">
-      <li>{t("Analizo los reportes de crédito de Centroamérica y adapto servicios en .NET para obtener los datos que necesita Riesgo, como el saldo en mora de un cliente.", "I estimate the effort each project requires and build features for both the backend and the web interface.")}</li>
-      <li>{t("Envío esos datos al sistema que evalúa cada solicitud con las reglas que define el área de Riesgo.", "I use .NET to build credit origination workflows and decision engines.")}</li>
-      <li>{t("Integro el resultado en la pantalla donde el analista de crédito revisa la solicitud.", "I’ve integrated WCF services and credit bureau services across Central America.")}</li>
-      <li>{t("Estimo el esfuerzo de los cambios y participo en la planificación de su puesta en producción.", "I help plan deployments for the changes I develop.")}</li>
-    </ul>
-    <Prompt cursor />
+  <div class="terminal-viewport relative mx-auto w-full max-w-[82rem] md:max-lg:max-w-[46rem] md:max-lg:text-[.9375rem] px-8 pb-3 sm:px-12 lg:px-[5vw] xl:px-16">
+    <Prompt cmd={t("ls experiencia/", "ls experience/")} />
+    <h2 id="experience-title" class="mt-4 mb-2 text-xs uppercase tracking-[.14em]">{t("Historial laboral", "Work history")}</h2>
+    <div data-history role="group" aria-labelledby="experience-title" class="grid gap-1">
+      {jobs.map(({ company, period }, j) => (
+        <button type="button" aria-controls={`job-${j}`} aria-pressed={j === 0 ? "true" : "false"}
+          class="grid min-h-11 grid-cols-[auto_1fr] items-center gap-x-3 border-l-2 border-transparent px-2 text-left enabled:cursor-pointer hover:bg-(--bg-card) focus-visible:outline-2 focus-visible:outline-(--accent-orange) sm:grid-cols-[auto_1fr_auto]">
+          <span aria-hidden="true" class="index row-span-2 sm:row-span-1">{number(j)}</span>
+          <span class="font-bold wrap-anywhere">{company}</span>
+          <span class="text-xs sm:text-sm">{period}</span>
+        </button>
+      ))}
+    </div>
+    {jobs.map(({ company, positions, topics, highlights, Content }, j) => (
+      <article id={`job-${j}`} data-job aria-label={company}>
+        <div class="mt-4 grid gap-3 sm:gap-5 lg:grid-cols-[1fr_1.15fr] lg:items-center lg:gap-12">
+          <div class="leading-5 sm:leading-6">
+            <h3 class="sr-only">{company}</h3>
+            {positions.map(({ role, dates, compact }) => (
+              <p class="max-sm:mb-2">
+                <strong class="max-sm:block text-(--accent-orange)">{role}</strong>
+                <span class="max-sm:hidden"> · </span>
+                <span class:list={{"max-sm:hidden": compact}}>{dates}</span>
+                {compact && <span class="sm:hidden">{compact}</span>}
+              </p>
+            ))}
+          </div>
+          <div class="leading-[1.8]"><Content /></div>
+        </div>
+        <div class="mt-4 grid gap-4 border-y border-(--border-color) py-4 sm:mt-6 sm:gap-6 sm:py-5 lg:grid-cols-[minmax(19rem,34%)_1fr] lg:gap-12">
+          <div class="topic-menu">
+            <h3 id={`topics-title-${j}`} class="mb-3 text-xs font-medium uppercase tracking-[.14em]">{t("Responsabilidades", "Responsibilities")}</h3>
+            <div role="tablist" aria-labelledby={`topics-title-${j}`} aria-orientation="vertical" class="grid grid-cols-2 gap-2 sm:gap-1 md:max-lg:gap-3 lg:grid-cols-1">
+              {topics.map(({ label, compact }, i) => (
+                <button type="button" role="tab" aria-label={label} id={`topic-${j}-${i}`} aria-controls={`detail-${j}-${i}`} aria-selected={i === 0 ? "true" : "false"} tabindex={i === 0 ? 0 : -1}
+                  class="flex min-h-11 md:max-lg:min-h-12 md:max-lg:bg-(--bg-card) md:max-lg:aria-selected:bg-(--accent-orange)/15 cursor-pointer items-center gap-2 border-l-2 border-transparent px-1 sm:px-2 text-left hover:bg-(--bg-card) focus-visible:outline-2 focus-visible:outline-(--accent-orange) sm:gap-3">
+                  <span aria-hidden="true" class="index hidden sm:inline">{number(i)}</span>
+                  <span class="wrap-anywhere text-[13px] sm:text-sm">{compact ? (
+                    <><span class="sm:hidden">{compact}</span><span class="hidden sm:inline">{label}</span></>
+                  ) : label}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+          <div class="details grid gap-5 md:max-lg:border-l-2 md:max-lg:border-(--accent-orange)/40 md:max-lg:pl-5 lg:border-l lg:border-(--border-color) lg:pl-10">
+            {topics.map(({ title, description }, i) => (
+              <div role="tabpanel" id={`detail-${j}-${i}`} aria-labelledby={`topic-${j}-${i}`} tabindex="0" class="focus-visible:outline-(--accent-orange)">
+                <h3 class="mb-3 text-base font-bold text-(--accent-orange)">{title}</h3>
+                <p class="leading-[1.8]">{description.split('**').map((part, k) => k % 2 ? <strong>{part}</strong> : part)}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div class="mt-4 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div class="flex flex-wrap gap-x-5">
+            {highlights.map(({ value, label }) => <span><b class="text-(--accent-orange)">{value}</b> {label}</span>)}
+          </div>
+          <span class="controls">
+            <span class="mr-4 hidden lg:inline">[↑ ↓] {t("Navegar", "Navigate")}</span>
+            [<span data-current class="text-(--accent-orange)">01</span>/{number(topics.length - 1)}]
+          </span>
+        </div>
+      </article>
+    ))}
   </div>
 </section>
+
+<style>
+  .index::before { content: "> "; visibility: hidden; }
+  :is([aria-selected="true"], [aria-pressed="true"]) {
+    color: var(--accent-orange);
+    border-color: currentColor;
+    background: color-mix(in srgb, currentColor 9%, transparent);
+  }
+  :is([aria-selected="true"], [aria-pressed="true"]) .index::before { visibility: visible; }
+  /* Keep the terminal height stable when switching topics. */
+  [data-interactive] [role="tabpanel"] { grid-area: 1 / 1; }
+  [data-interactive] [aria-hidden="true"][role="tabpanel"] { visibility: hidden; }
+  #experiencia:not([data-interactive]) :is(.topic-menu, .controls, [data-history]) { display: none; }
+  #experiencia:not([data-interactive]) .details { grid-column: 1 / -1; }
+  @media (max-width: 40rem) {
+    .index::before { display: none; }
+  }
+</style>
+
+<script>
+  const history = document.querySelectorAll<HTMLButtonElement>('#experiencia [data-history] button');
+  const jobs = document.querySelectorAll<HTMLElement>('#experiencia [data-job]');
+  function chooseJob(index: number) {
+    history.forEach((button, i) => {
+      button.setAttribute('aria-pressed', String(index === i));
+      jobs[i].hidden = i !== index;
+    });
+  }
+  history.forEach((button, i) => {
+    button.disabled = history.length === 1;
+    button.addEventListener('click', () => chooseJob(i));
+    button.addEventListener('keydown', event => {
+      if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+      event.preventDefault();
+      const next = (i + (event.key === 'ArrowDown' ? 1 : -1) + history.length) % history.length;
+      chooseJob(next);
+      history[next].focus();
+    });
+  });
+  chooseJob(0);
+  document.getElementById('experiencia')?.setAttribute('data-interactive', '');
+  jobs.forEach(root => {
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+    const panels = root.querySelectorAll<HTMLElement>('[role="tabpanel"]');
+    const current = root.querySelector<HTMLElement>('[data-current]')!;
+    const stacked = matchMedia("(width < 64rem)");
+    const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+    function select(index: number, reveal = false) {
+      tabs.forEach((tab, i) => {
+        tab.setAttribute('aria-selected', String(i === index));
+        tab.tabIndex = i === index ? 0 : -1;
+        panels[i].setAttribute('aria-hidden', String(i !== index));
+      });
+      current.textContent = String(index + 1).padStart(2, '0');
+      if (!reveal || !stacked.matches) return;
+
+      // Desplazar solo lo necesario, sin perder de vista el menú.
+      const panel = panels[index];
+      const bottom = panel.querySelector('p')!.getBoundingClientRect().bottom;
+      const overflow = bottom + 16 - window.innerHeight;
+      const header = document.getElementById('site-header')?.offsetHeight ?? 0;
+      const available = tabs[0].getBoundingClientRect().top - header - 12;
+      const distance = Math.min(overflow, available);
+      if (distance > 0) {
+        window.scrollBy({ top: distance, behavior: reducedMotion.matches ? 'instant' : 'smooth' });
+      }
+      if (!reducedMotion.matches) {
+        panel.animate([{ opacity: 0.55 }, { opacity: 1 }], { duration: 150 });
+      }
+    }
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('click', () => select(i, true));
+      tab.addEventListener('keydown', event => {
+        const count = tabs.length;
+        const step = stacked.matches && count > 2 ? 2 : 1;
+        const keys: Record<string, number> = {
+          ArrowDown: i + step, ArrowUp: i - step,
+          ArrowLeft: i - 1, ArrowRight: i + 1,
+          Home: 0, End: count - 1,
+        };
+        if (!Object.hasOwn(keys, event.key)) return;
+        event.preventDefault();
+        const next = (keys[event.key] + count) % count;
+        select(next, true);
+        tabs[next].focus();
+      });
+    });
+    select(0);
+  });
+</script>

@@ -2,15 +2,35 @@
 const t = (es: string, en: string) => Astro.currentLocale === "en" ? en : es;
 import { existsSync } from 'node:fs';
 
-interface Props { name: string; screenshotPath?: string; }
-const { name, screenshotPath } = Astro.props;
+interface Props { name: string; screenshotPath?: string; partogram?: boolean; }
+const { name, screenshotPath, partogram } = Astro.props;
 const hasScreenshot = screenshotPath && existsSync(`public${screenshotPath}`);
+const points = [[30,148], [90,128], [130,128], [170,108], [210,68], [250,48], [290,28], [350,8]];
+const illustrated = partogram && !hasScreenshot;
 ---
 
 <figure class="monitor-preview relative border border-(--accent-orange)/24 bg-(--bg-card) p-[clamp(.5rem,2vw,1rem)] font-mono shadow-[0_0_28px_color-mix(in_srgb,var(--accent-orange)_5%,transparent),inset_0_1px_0_color-mix(in_srgb,var(--text-main)_8%,transparent)]">
-  <div class="relative isolate grid aspect-[16/10] overflow-hidden border border-(--accent-orange)/24 bg-[#101210]">
+  <div class:list={{ illustrated }} class="relative isolate grid aspect-16/10 overflow-hidden border border-(--accent-orange)/24 bg-[#101210]">
     {hasScreenshot ? (
       <img class="block size-full min-h-0 object-contain" src={screenshotPath} alt={t("Captura de la interfaz de ", "Interface screenshot of ") + name} loading="lazy" decoding="async" />
+    ) : illustrated ? (
+      <div class="absolute inset-0 flex flex-col items-center bg-[radial-gradient(ellipse,#302119,#101210_85%)] p-[5%]">
+        <span class="text-[clamp(.7rem,1.3vw,.9rem)] uppercase tracking-[.12em] text-(--accent-orange)">
+          {t("Partograma digital", "Digital partogram")}
+        </span>
+        <svg class="mt-2 min-h-0 w-full flex-1" viewBox="0 0 400 176" fill="none" aria-hidden="true">
+          <g stroke="currentColor" stroke-opacity=".16">
+            {Array.from({length: 20}, (_, i) => <path d={`M${10+i*20} 8v160`} />)}
+            {Array.from({length: 9}, (_, i) => <path d={`M10 ${8+i*20}h380`} />)}
+          </g>
+          <path d="M10 8v160h380" stroke="currentColor" stroke-opacity=".55" />
+          <path d="M110 168 270 8M190 168 350 8" stroke="currentColor" stroke-opacity=".6" stroke-width="2" stroke-dasharray="6 6" />
+          <g stroke="var(--accent-orange)" stroke-width="3" stroke-linejoin="round">
+            <polyline points={points.map(([x,y]) => `${x},${y}`).join(" ")} style="filter:drop-shadow(0 0 4px var(--accent-orange))" />
+            {points.map(([cx,cy]) => <circle cx={cx} cy={cy} r="5" fill="#171412" />)}
+          </g>
+        </svg>
+      </div>
     ) : (
       <div class="flex flex-col items-center justify-center gap-[.65rem] bg-[radial-gradient(ellipse,#2c2019,#101210_75%)] p-4 text-center">
         <span class="text-[.7rem] tracking-[.12em] text-(--accent-orange)" aria-hidden="true">{t("[ SIN SEÑAL ]", "[ NO SIGNAL ]")}</span>
@@ -21,12 +41,16 @@ const hasScreenshot = screenshotPath && existsSync(`public${screenshotPath}`);
     <div class="pointer-events-none absolute inset-0 bg-[repeating-linear-gradient(to_bottom,transparent_0_3px,rgb(0_0_0/.07)_3px_4px)] shadow-[inset_0_0_24px_rgb(0_0_0/.25)]" aria-hidden="true"></div>
   </div>
   <figcaption class="flex items-center justify-between gap-4 px-1 pt-[.8rem] text-[.625rem] tracking-[.08em] text-(--text-muted)">
-    <span>{name.toUpperCase()} / {t("VISTA PREVIA", "PREVIEW")}</span>
+    <span>{name.toUpperCase()} / {illustrated ? t("ILUSTRACIÓN", "ILLUSTRATION") : t("VISTA PREVIA", "PREVIEW")}</span>
     <span class="size-1.5 shrink-0 rounded-full bg-(--accent-orange) shadow-[0_0_6px_var(--accent-orange)]" aria-hidden="true"></span>
   </figcaption>
 </figure>
 
 <style>
+  @media (width < 64rem) {
+    .illustrated { aspect-ratio: 2 / 1; }
+  }
+
   .monitor-preview::after {
     content: "";
     position: absolute;

@@ -24,7 +24,7 @@ const navItems = [
   >
     <a
       href="#inicio"
-      aria-label={t("Inicio · Russell Soza", "Russell")}
+      aria-label={t("Inicio · Russell Soza", "Home · Russell Soza")}
       class="group inline-flex items-center gap-1.5 font-mono text-sm font-bold uppercase tracking-[0.16em] text-(--text-main) transition-colors hover:text-(--accent-orange) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent-orange)"
     >
       <span class="text-(--accent-orange)">&gt;</span>
@@ -41,9 +41,9 @@ const navItems = [
           <li>
             <a
               href={item.href}
-              class="nav-link group aria-[current=location]:text-(--text-main) inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-[0.14em] text-(--text-muted) transition-colors duration-200 hover:text-(--text-main) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent-orange)"
+              class="nav-link min-h-11 group aria-[current=location]:text-(--text-main) inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-[0.14em] text-[color-mix(in_srgb,var(--text-main)_25%,var(--text-muted))] transition-colors duration-200 hover:text-(--text-main) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent-orange)"
             >
-              <span class="group-aria-[current=location]:text-(--accent-orange) text-[11px] text-(--text-main)/60 transition-colors group-hover:text-(--accent-orange)">
+              <span class="group-aria-[current=location]:text-(--accent-orange) text-[11px] text-(--text-main)/70 transition-colors group-hover:text-(--accent-orange)">
                 {item.num}
               </span>
               <span>{item.label}</span>
@@ -75,12 +75,13 @@ const navItems = [
       aria-label={t("Abrir menú", "Open menu")}
       aria-expanded="false"
       aria-controls="mobile-menu"
-      class="inline-flex h-10 w-10 items-center justify-center border border-(--border-color) bg-(--bg-card)/60 font-mono text-xs text-(--text-main) backdrop-blur-xs transition-colors hover:border-(--accent-orange) hover:text-(--accent-orange) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent-orange) lg:hidden"
+      class="aria-expanded:border-(--accent-orange) aria-expanded:text-(--accent-orange) inline-flex size-11 items-center justify-center border border-(--border-color) bg-(--bg-card)/60 font-mono text-xs text-(--text-main) backdrop-blur-xs transition-colors hover:border-(--accent-orange) hover:text-(--accent-orange) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent-orange) lg:hidden"
     >
-      <span id="icon-open">[=]</span>
-      <span id="icon-close" class="hidden">
-        [X]
-      </span>
+      <svg width="26" height="20" viewBox="0 0 26 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+        <path d="M5 2H1.5v16H5 M21 2h3.5v16H21" opacity=".7" />
+        <path id="icon-open" d="M6 5h14 M6 10h14 M6 15h14" />
+        <path id="icon-close" class="hidden" d="M7 4l12 12 M19 4L7 16" />
+      </svg>
     </button>
   </nav>
 
@@ -93,7 +94,7 @@ const navItems = [
       {navItems.map((item) => (
         <a
           href={item.href}
-          class="nav-link group aria-[current=location]:text-(--text-main) mobile-link flex items-center gap-2.5 px-3 py-2.5 font-mono text-xs uppercase tracking-[0.14em] text-(--text-muted) transition-colors hover:bg-(--bg-primary)/70 hover:text-(--text-main)"
+          class="nav-link min-h-11 group aria-[current=location]:text-(--text-main) mobile-link flex items-center gap-2.5 px-3 py-2.5 font-mono text-xs uppercase tracking-[0.14em] text-[color-mix(in_srgb,var(--text-main)_25%,var(--text-muted))] transition-colors hover:bg-(--bg-primary)/70 hover:text-(--text-main)"
         >
           <span class="group-aria-[current=location]:text-(--accent-orange) text-(--accent-screen)/70 transition-colors">{item.num}</span>
           <span>{item.label}</span>
@@ -120,6 +121,20 @@ const navItems = [
 </header>
 
 <style>
+  .nav-link[aria-current="location"] {
+    box-shadow: inset 0 -2px var(--accent-orange);
+  }
+
+  .mobile-link[aria-current="location"] {
+    box-shadow: inset 2px 0 var(--accent-orange);
+    background: color-mix(in srgb, var(--accent-orange) 9%, transparent);
+  }
+
+  #mobile-menu-btn:focus-visible, .mobile-link:focus-visible {
+    outline: 2px solid var(--accent-orange);
+    outline-offset: 2px;
+  }
+
   /* Corte diagonal Y2K en la esquina inferior derecha del botón CV */
   .cv-chamfer {
     clip-path: polygon(

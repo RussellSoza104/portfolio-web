@@ -21,6 +21,12 @@ export function initHeader(): void {
   }
 
   menuBtn?.addEventListener("click", () => toggleMenu());
+  function dismissOutsideMenu(event: Event) {
+    if (menuBtn?.getAttribute("aria-expanded") !== "true" || !(event.target instanceof Node)) return;
+    if (!menuBtn.contains(event.target) && !mobileMenu?.contains(event.target)) toggleMenu(true);
+  }
+  document.addEventListener("pointerdown", dismissOutsideMenu);
+  document.addEventListener("focusin", dismissOutsideMenu);
   mobileLinks.forEach((link) =>
     link.addEventListener("click", () => toggleMenu(true)),
   );
@@ -46,6 +52,61 @@ export function initHeader(): void {
   const sections = [...new Set(navLinks.map((link) => link.hash))]
     .map((hash) => document.getElementById(hash.slice(1)))
     .filter((section): section is HTMLElement => section !== null);
+
+  // El navegador restaura píxeles al recargar. Mantener el destino del enlace
+  // mientras cambian las alturas, hasta que el visitante decida desplazarse.
+  const anchors = Array.from(document.querySelectorAll<HTMLElement>("main > section[id]"));
+  let target: HTMLElement | undefined;
+  let lastTop = 0;
+
+  function anchorTop(section: HTMLElement) {
+    const margin = parseFloat(getComputedStyle(section).scrollMarginTop) || 0;
+    return Math.max(0, section.getBoundingClientRect().top + window.scrollY - margin);
+  }
+
+  function alignTarget(force = false) {
+    if (!target) return;
+    const top = anchorTop(target);
+    if (!force && Math.abs(top - lastTop) < 1) return;
+    lastTop = top;
+    if (Math.abs(window.scrollY - top) >= 1) {
+      window.scrollTo({ top, behavior: "instant" });
+    }
+  }
+
+  function trackAnchor() {
+    target = anchors.find(section => location.hash === "#" + section.id);
+    lastTop = target ? anchorTop(target) : 0;
+  }
+
+  function releaseAnchor() {
+    target = undefined;
+  }
+
+  trackAnchor();
+  window.addEventListener("hashchange", trackAnchor);
+  window.addEventListener("pageshow", event => {
+    if (!event.persisted) requestAnimationFrame(() => alignTarget(true));
+  });
+  document.addEventListener("click", event => {
+    const link = event.target instanceof Element ? event.target.closest("a") : null;
+    if (link?.getAttribute("href") === location.hash) trackAnchor();
+  });
+  window.addEventListener("wheel", releaseAnchor, { passive: true });
+  window.addEventListener("touchmove", releaseAnchor, { passive: true });
+  window.addEventListener("pointerdown", event => {
+    if (event.clientX >= document.documentElement.clientWidth) releaseAnchor();
+  });
+  window.addEventListener("keydown", event => {
+    if (["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " ", "Tab"].includes(event.key)) {
+      releaseAnchor();
+    }
+  });
+  const layoutObserver = new ResizeObserver(() => {
+    alignTarget();
+    scheduleUpdate();
+  });
+  anchors.forEach(section => layoutObserver.observe(section));
 
   function updateNavigation() {
     const scrolled = window.scrollY > 24;

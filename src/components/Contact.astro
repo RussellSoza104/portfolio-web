@@ -49,15 +49,16 @@ const fieldClass = 'w-full min-w-0 rounded-none border-(--border-color) bg-(--bg
           <span role="status" id="copy-status" class="empty:hidden"></span>
         </div>
         {socialLinks.length > 0 && (
-          <div class="flex flex-wrap justify-between gap-x-8 gap-y-4 pt-3 text-xs" aria-label={t("Redes sociales", "Social links")}>
-            <div class="flex flex-wrap gap-x-5 gap-y-1">
+          <div class="@container pt-3 text-xs" role="group" aria-label={t("Enlaces de contacto", "Contact links")}>
+            <div class:list={["flex flex-wrap gap-x-5 gap-y-1", { "@max-[24rem]:grid @max-[24rem]:grid-cols-2": socialLinks.length === 4 }]}>
               {socialLinks.map(({ label, href }) => <a class="inline-flex min-h-11 items-center [&>span]:ml-1 text-(--text-main) hover:text-(--accent-orange) before:text-(--text-muted) before:content-['./'] [&>span]:text-(--accent-orange) motion-safe:transition-colors motion-safe:duration-200 focus-visible:outline-2 focus-visible:outline-(--accent-orange) focus-visible:outline-offset-[3px]" href={href} target="_blank" rel="noopener noreferrer">{label} <span aria-hidden="true">↗</span></a>)}
             </div>
           </div>
         )}
-        <button class="open-command max-[55rem]:min-h-11 mt-3 min-[55rem]:mt-7 group block w-full cursor-pointer bg-transparent text-left text-[14px] sm:text-[clamp(.75rem,1.3vw,1rem)] wrap-anywhere text-(--text-main) focus-visible:outline-2 focus-visible:outline-(--accent-orange) focus-visible:outline-offset-[3px]" type="button" aria-controls="contact-window" aria-expanded="true" aria-label={t("Abrir formulario de contacto", "Open contact form")}>
-          <span class="text-(--accent-orange)"><span class="sm:hidden">~</span>$</span>
+        <button class="open-command max-[55rem]:min-h-11 mt-3 min-[55rem]:mt-7 group block w-full cursor-pointer bg-transparent text-left text-[14px] sm:text-[clamp(.75rem,1.3vw,1rem)] wrap-anywhere text-(--text-main) focus-visible:outline-2 focus-visible:outline-(--accent-orange) focus-visible:outline-offset-[3px]" type="button" aria-controls="contact-window" aria-expanded="true">
+          <span aria-hidden="true" class="text-(--accent-orange)"><span class="sm:hidden">~</span>$</span>
           <span class="ml-[1ch] whitespace-nowrap font-bold underline-offset-[.25em] group-hover:underline group-[.reopen-ready]:underline group-[.reopen-ready]:text-(--accent-orange)">{t("./enviar-mensaje.sh", "./send-message.sh")}</span>
+          <span class="sr-only"> — {t("Abrir formulario de contacto", "Open contact form")}</span>
         </button>
         <div class="terminal-log mt-1 min-[55rem]:mt-6 ml-1 text-xs leading-[1.8] wrap-anywhere text-(--text-muted) [&>p]:mb-[.65rem] [&>p>span]:text-[color-mix(in_srgb,var(--accent-orange)_65%,var(--text-muted))] [&>.is-typing]:after:absolute [&>.is-typing]:after:text-(--accent-orange) [&>.is-typing]:after:content-['▌']" aria-label={t("Salida de la terminal", "Terminal output")}>
           <p class="window-status"><span>{t("[ listo ]", "[ ready ]")}</span> {t("Ventana de contacto abierta.", "Contact window open.")}</p>

@@ -1,5 +1,7 @@
 ---
+import Favicon from '../components/Favicon.astro';
 import '../styles/global.css';
+import { homeAlternates } from '../projectRoutes';
 import SocialMeta from '../components/SocialMeta.astro';
 
 const title = 'Russell Soza | Ingeniero de software';
@@ -12,12 +14,19 @@ const description = 'Conoce mi experiencia en desarrollo de software empresarial
     <meta name="viewport" content="width=device-width" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    {Astro.site && homeAlternates(Astro.site).map(({ lang, href }) => (
+      <link rel="alternate" hreflang={lang} href={href} />
+    ))}
     <SocialMeta title={title} description={description} />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <Favicon />
     <script>
       import { chooseLanguage } from '../i18n/locale';
 
-      location.replace('/' + chooseLanguage() + '/' + location.search + location.hash);
+      try {
+        location.replace('/' + chooseLanguage() + '/' + location.search + location.hash);
+      } catch {
+        document.documentElement.dataset.manual = 'true';
+      }
     </script>
   </head>
   <body class="grid min-h-dvh place-items-center bg-(--bg-primary) bg-crt-scanlines p-5 font-mono text-(--text-main)">
@@ -33,6 +42,17 @@ const description = 'Conoce mi experiencia en desarrollo de software empresarial
 </html>
 
 <style>
+  /* Si el módulo falla o la navegación se bloquea, recuperar el selector. */
+  @media (scripting: enabled) {
+    :global(html:not([data-manual])) main {
+      animation: show-selector 0s 4s backwards;
+    }
+  }
+  @keyframes show-selector {
+    from { visibility: hidden; }
+    to { visibility: visible; }
+  }
+
   a {
     display: flex;
     align-items: center;

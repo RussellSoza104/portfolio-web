@@ -60,7 +60,7 @@ const projects = await Promise.all(entries.map(async (entry) => ({
               <dt class="text-(--accent-orange)">{t("tecnologías:", "technologies:")}</dt><dd>{project.technologies}</dd>
               <dt class="text-(--accent-orange)">{t("estado:", "status:")}</dt><dd>{project.status}</dd>
             </dl>
-            <a class="mt-3 inline-flex min-h-11 items-center text-sm text-(--accent-orange) underline underline-offset-[.25em] focus-visible:outline-2 focus-visible:outline-(--accent-orange) focus-visible:outline-offset-[5px]" href={`/${Astro.currentLocale}/proyectos/${encodeURIComponent(project.slug)}/`} aria-label={t("Ver cómo lo desarrollé ", "See how I built ") + project.name}>{t("Ver cómo lo desarrollé →", "See how I built it →")}</a>
+            <a class="mt-3 inline-flex min-h-11 items-center text-sm text-(--accent-orange) underline underline-offset-[.25em] focus-visible:outline-2 focus-visible:outline-(--accent-orange) focus-visible:outline-offset-[5px]" href={`/${Astro.currentLocale}/proyectos/${encodeURIComponent(project.slug)}/`}>{t("Ver cómo lo desarrollé →", "See how I built it →")}<span class="sr-only"> {project.name}</span></a>
           </div>
           </div>
         </div>

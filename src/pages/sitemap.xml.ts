@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { languages, publishedProjects } from '../projectRoutes';
+import { homeAlternates, publishedProjects } from '../projectRoutes';
 
 export const GET: APIRoute = async ({ site }) => {
   const groups = new Map<string, Map<string, string>>();
@@ -10,7 +10,7 @@ export const GET: APIRoute = async ({ site }) => {
     groups.set(path, urls);
   }
 
-  for (const lang of languages) register('', lang);
+  if (site) groups.set('', new Map(homeAlternates(site).map(({ lang, href }) => [lang, href])));
   for (const { lang, slug } of await publishedProjects()) {
     register(`proyectos/${encodeURIComponent(slug)}/`, lang);
   }

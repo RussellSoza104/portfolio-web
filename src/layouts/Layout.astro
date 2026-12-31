@@ -1,6 +1,7 @@
 ---
 const t = (es: string, en: string) => Astro.currentLocale === "en" ? en : es;
 import "../styles/global.css";
+import SocialMeta from '../components/SocialMeta.astro';
 import Footer from "../components/Footer.astro";
 
 import { languages } from '../projectRoutes';
@@ -24,12 +25,6 @@ const {
 const canonical = Astro.site && new URL(Astro.url.pathname, Astro.site);
 const alternate = (lang: string) => new URL(Astro.url.pathname.replace(/^\/(es|en)\//, '/' + lang + '/'), Astro.site);
 const neoGrama = Astro.params.id === 'neograma';
-const imagePath = `/social/${neoGrama ? 'neograma' : 'portfolio'}-${Astro.currentLocale}.png`;
-const socialImage = Astro.site && new URL(imagePath, Astro.site).href;
-const imageAlt = neoGrama
-  ? t('NeoGrama, seguimiento del trabajo de parto. Ilustración de un partograma digital de Russell Soza.',
-      'NeoGrama, tracking the progress of labor. Digital partogram illustration by Russell Soza.')
-  : t('Russell Soza, ingeniero de software en Nicaragua.', 'Russell Soza, software engineer in Nicaragua.');
 const profiles = Object.values(socialProfiles).filter(Boolean);
 const person = {
   '@type': 'Person',
@@ -71,30 +66,10 @@ const structuredData = {
           <>
             <link rel="canonical" href={canonical} />
             {translations.map(lang => <link rel="alternate" hreflang={lang} href={alternate(lang)} />)}
-            <meta property="og:url" content={canonical.href} />
           </>
         )}
         <script type="application/ld+json" set:html={JSON.stringify(structuredData).replaceAll('<', '\\u003c')} />
-        <meta property="og:site_name" content="Russell Soza" />
-        {translations.length > 1 && <meta property="og:locale:alternate" content={t("en_US", "es_NI")} />}
-        <meta property="og:type" content="website" />
-        <meta property="og:locale" content={t("es_NI", "en_US")} />
-        <meta property="og:title" content={title} />
-        <meta property="og:description" content={description} />
-        {socialImage && (
-          <>
-            <meta property="og:image" content={socialImage} />
-            <meta property="og:image:type" content="image/png" />
-            <meta property="og:image:width" content="1200" />
-            <meta property="og:image:height" content="630" />
-            <meta property="og:image:alt" content={imageAlt} />
-            <meta name="twitter:image" content={socialImage} />
-            <meta name="twitter:image:alt" content={imageAlt} />
-          </>
-        )}
-        <meta name="twitter:card" content={socialImage ? 'summary_large_image' : 'summary'} />
-        <meta name="twitter:title" content={title} />
-        <meta name="twitter:description" content={description} />
+        <SocialMeta title={title} description={description} hasAlternate={translations.length > 1} />
 	</head>
 	<body class="min-h-screen bg-(--bg-primary) text-(--text-main)">
         <a class="fixed top-4 left-4 z-100 -translate-y-[200%] bg-(--accent-orange) px-4 py-3 font-mono text-(--bg-primary) focus:translate-y-0" href="#contenido">{t("Saltar al contenido", "Skip to content")}</a>

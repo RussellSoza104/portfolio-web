@@ -1,12 +1,18 @@
 ---
 import '../styles/global.css';
+import SocialMeta from '../components/SocialMeta.astro';
+
+const title = 'Russell Soza | Ingeniero de software';
+const description = 'Conoce mi experiencia en desarrollo de software empresarial, integración de servicios y resolución de incidentes en producción, y descubre cómo desarrollé NeoGrama.';
 ---
 <!doctype html>
 <html lang="es">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width" />
-    <title>Russell Soza | Español · English</title>
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <SocialMeta title={title} description={description} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <script>
       import { chooseLanguage } from '../i18n/locale';

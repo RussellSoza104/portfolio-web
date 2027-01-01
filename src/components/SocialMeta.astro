@@ -5,19 +5,33 @@ interface Props {
   hasAlternate?: boolean;
 }
 const { title, description, hasAlternate = false } = Astro.props;
-const lang = Astro.currentLocale === 'en' ? 'en' : 'es';
-const t = (es: string, en: string) => lang === 'en' ? en : es;
-const neoGrama = Astro.params.id === 'neograma';
-const imagePath = `/social/${neoGrama ? 'neograma' : 'portfolio'}-${lang}.png`;
+const lang = Astro.currentLocale === "en" ? "en" : "es";
+const t = (es: string, en: string) => (lang === "en" ? en : es);
+const neoGrama = Astro.params.id === "neograma";
+const imagePath = `/social/${neoGrama ? "neograma" : "portfolio"}-${lang}.png`;
 const socialImage = Astro.site && new URL(imagePath, Astro.site).href;
 const imageAlt = neoGrama
-  ? t('NeoGrama, seguimiento del trabajo de parto. Ilustración de un partograma digital de Russell Soza.',
-      'NeoGrama, tracking the progress of labor. Digital partogram illustration by Russell Soza.')
-  : t('Russell Soza, ingeniero de software en Nicaragua.', 'Russell Soza, software engineer in Nicaragua.');
+  ? t(
+      "NeoGrama, seguimiento del trabajo de parto. Ilustración de un partograma digital de Russell Soza.",
+      "NeoGrama, tracking the progress of labor. Digital partogram illustration by Russell Soza.",
+    )
+  : t(
+      "Russell Soza, ingeniero de software en Nicaragua.",
+      "Russell Soza, software engineer in Nicaragua.",
+    );
+const msvalidate = "5DED71D0ECCF48DE7A5D5F3D24161FC0";
 ---
-{Astro.site && <meta property="og:url" content={new URL(Astro.url.pathname, Astro.site).href} />}
+
+{Astro.site && (
+  <meta
+    property="og:url"
+    content={new URL(Astro.url.pathname, Astro.site).href}
+  />
+)}
 <meta property="og:site_name" content="Russell Soza" />
-{hasAlternate && <meta property="og:locale:alternate" content={t("en_US", "es_NI")} />}
+{hasAlternate && (
+  <meta property="og:locale:alternate" content={t("en_US", "es_NI")} />
+)}
 <meta property="og:type" content="website" />
 <meta property="og:locale" content={t("es_NI", "en_US")} />
 <meta property="og:title" content={title} />
@@ -33,6 +47,10 @@ const imageAlt = neoGrama
     <meta name="twitter:image:alt" content={imageAlt} />
   </>
 )}
-<meta name="twitter:card" content={socialImage ? 'summary_large_image' : 'summary'} />
+<meta
+  name="twitter:card"
+  content={socialImage ? "summary_large_image" : "summary"}
+/>
 <meta name="twitter:title" content={title} />
 <meta name="twitter:description" content={description} />
+<meta name="msvalidate.01" content={msvalidate} />
